@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twin Paradox Lab</title>
+  <meta name="description" content="Project planner, simulation and spacetime diagram for a hands-on Twin Paradox demonstration.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stars" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home">Twin Paradox Lab</a>
+    <nav aria-label="Main navigation">
+      <a href="#home" data-nav>Home</a>
+      <a href="#journey" data-nav>Journey</a>
+      <a href="#simulation" data-nav>Simulation</a>
+      <a href="#diagram" data-nav>Diagram</a>
+      <a href="#notes" data-nav>Notes</a>
+      <a href="#overview" data-nav>Overview</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ FEATURE 1: HOME ============ -->
+    <section id="home" class="hero">
+      <div class="hero-text">
+        <h1>Hands-On Demonstration of the Twin Paradox Using a Moving Coordinate-System Space&ndash;Time Fabric to Illustrate Time Dilation in Special Relativity</h1>
+        <p class="lead">
+          One twin stays on Earth. The other flies away at a high fraction of the speed of light and
+          comes back. When they meet again, the traveler is younger. This project builds a physical
+          model that shows the idea of moving coordinate systems, plus a digital simulation that
+          calculates the exact numbers.
+        </p>
+        <div class="objective">
+          <h2>Project objective</h2>
+          <p>
+            Build and present a hands-on model that helps people picture how motion changes the
+            time measured by a clock, and check the model against the standard
+            special-relativity calculation.
+          </p>
+        </div>
+        <a class="btn primary" id="startBtn" href="#journey">Start Exploring</a>
+      </div>
+
+      <div class="hero-art">
+        <svg id="heroSvg" viewBox="0 0 420 320" role="img" aria-label="Animated Earth with a spacecraft flying around it">
+          <defs>
+            <radialGradient id="earthGrad" cx="35%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#7fd4ff"/>
+              <stop offset="0.55" stop-color="#2b73d9"/>
+              <stop offset="1" stop-color="#0c2a63"/>
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0.6" stop-color="#3fdcff" stop-opacity="0.35"/>
+              <stop offset="1" stop-color="#3fdcff" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="earthClip"><circle cx="210" cy="160" r="62"/></clipPath>
+          </defs>
+          <ellipse id="heroOrbit" cx="210" cy="160" rx="180" ry="95" fill="none" stroke="#3fdcff" stroke-opacity="0.35" stroke-dasharray="4 7" transform="rotate(-18 210 160)"/>
+          <circle cx="210" cy="160" r="86" fill="url(#glowGrad)"/>
+          <circle cx="210" cy="160" r="62" fill="url(#earthGrad)"/>
+          <g clip-path="url(#earthClip)" fill="#4be3ac" fill-opacity="0.75">
+            <path d="M170 128c14-10 32-8 40 2s-4 22-14 24-16 12-26 4-10-20 0-30z"/>
+            <path d="M222 172c12-6 30-2 34 10s-6 26-18 26-22-8-22-18 0-12 6-18z"/>
+            <path d="M232 120c8-4 20 0 22 8s-8 10-16 8-10-12-6-16z"/>
+          </g>
+          <g>
+            <g>
+              <path d="M-16 0l-8-9 22 9-22 9z" fill="#ffb347"/>
+              <path d="M-14-5l22 5-22 5z" fill="#e6f0ff"/>
+              <circle cx="-1" cy="0" r="2" fill="#0c1a36"/>
+            </g>
+            <animateMotion dur="14s" repeatCount="indefinite" rotate="auto"
+              path="M210 65 C 330 40, 395 130, 350 200 C 305 270, 130 285, 70 215 C 25 160, 85 85, 210 65 Z"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 2: PROJECT JOURNEY ============ -->
+    <section id="journey">
+      <h2>Project journey</h2>
+      <p class="lead">Ten stages from first idea to final demonstration. Set the status of each stage; it is saved in this browser automatically.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-text" id="progressText">0 of 10 stages completed</div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <button type="button" class="btn ghost small" id="resetRoadmap">Reset all to Not Started</button>
+      </div>
+      <p class="warn-msg" id="storageWarning" hidden>Your browser blocked local storage, so progress and notes will not be saved after closing this page.</p>
+
+      <ol class="roadmap" id="roadmap"></ol>
+    </section>
+
+    <!-- ============ FEATURE 3: SIMULATION ============ -->
+    <section id="simulation">
+      <h2>Twin paradox simulation</h2>
+      <p class="lead">
+        This is the idealized special-relativity calculation: constant speed out, instant turnaround, constant speed back.
+        The spacecraft's on-screen animation speed is separate from the velocity you choose.
+      </p>
+
+      <div class="sim-grid">
+        <div class="panel controls">
+          <h3>Controls</h3>
+
+          <div class="field">
+            <label for="betaRange">Velocity, as a fraction of light speed (&beta; = v/c)</label>
+            <div class="pair">
+              <input type="range" id="betaRange" min="0" max="0.99" step="0.01" value="0.6">
+              <input type="number" id="betaNum" min="0" max="0.99" step="0.01" value="0.6" inputmode="decimal" aria-label="Velocity as beta">
+            </div>
+            <p class="hint" id="betaHint"></p>
+          </div>
+
+          <div class="field">
+            <label for="timeRange">Journey time in the Earth frame (round trip, years)</label>
+            <div class="pair">
+              <input type="range" id="timeRange" min="1" max="100" step="1" value="10">
+              <input type="number" id="timeNum" min="1" max="100" step="0.5" value="10" inputmode="decimal" aria-label="Journey time in years">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="speedSelect">Animation speed (display only)</label>
+            <select id="speedSelect">
+              <option value="0.5">Slow</option>
+              <option value="1" selected>Normal</option>
+              <option value="2">Fast</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="playBtn">Play</button>
+            <button type="button" class="btn" id="pauseBtn" disabled>Pause</button>
+            <button type="button" class="btn ghost" id="resetBtn">Reset</button>
+          </div>
+          <p class="error-msg" id="simError" role="alert"></p>
+        </div>
+
+        <div class="panel stage">
+          <svg id="sceneSvg" viewBox="0 0 800 230" role="img" aria-label="Earth twin on the left and the traveling twin's spacecraft moving along a track">
+            <defs>
+              <radialGradient id="earthGrad2" cx="35%" cy="30%" r="80%">
+                <stop offset="0" stop-color="#7fd4ff"/>
+                <stop offset="0.55" stop-color="#2b73d9"/>
+                <stop offset="1" stop-color="#0c2a63"/>
+              </radialGradient>
+            </defs>
+            <line x1="130" y1="125" x2="760" y2="125" stroke="#2a4a7d" stroke-width="2" stroke-dasharray="3 8"/>
+            <circle cx="70" cy="125" r="38" fill="url(#earthGrad2)"/>
+            <path d="M50 110c8-6 18-4 22 2s-2 12-8 14-10 6-14 2-4-12 0-18z" fill="#4be3ac" fill-opacity="0.75"/>
+            <path d="M78 134c6-3 15-1 17 5s-3 13-9 13-11-4-11-9 0-6 3-9z" fill="#4be3ac" fill-opacity="0.75"/>
+            <!-- Earth twin -->
+            <g transform="translate(70 62)">
+              <circle cx="0" cy="-8" r="7" fill="#3fdcff"/>
+              <rect x="-6" y="0" width="12" height="14" rx="4" fill="#3fdcff"/>
+            </g>
+            <text x="70" y="38" text-anchor="middle" class="svg-label cyan">Earth twin</text>
+            <text x="70" y="196" text-anchor="middle" class="svg-clock cyan" id="earthClock">0.00 years</text>
+
+            <g id="shipGroup" transform="translate(150 125)">
+              <g id="shipFlip">
+                <path d="M-26 0l-12-13 32 13-32 13z" fill="#ffb347"/>
+                <path d="M-22-8l34 8-34 8z" fill="#e6f0ff"/>
+                <circle cx="-3" cy="0" r="3" fill="#0c1a36"/>
+              </g>
+              <text x="0" y="-30" text-anchor="middle" class="svg-label amber">Traveling twin</text>
+              <text x="0" y="46" text-anchor="middle" class="svg-clock amber" id="shipClock">0.00 years</text>
+            </g>
+          </svg>
+
+          <div class="readouts">
+            <div class="tile earth"><span class="tile-label">Earth twin elapsed time</span><span class="tile-value" id="outEarth">0.00 years</span></div>
+            <div class="tile ship"><span class="tile-label">Traveling twin elapsed time</span><span class="tile-value" id="outShip">0.00 years</span></div>
+            <div class="tile diff"><span class="tile-label">Age difference</span><span class="tile-value" id="outDiff">0.00 years</span></div>
+          </div>
+
+          <dl class="facts">
+            <div><dt>Lorentz factor &gamma;</dt><dd id="outGamma"></dd></div>
+            <div><dt>Turnaround distance from Earth</dt><dd id="outDist"></dd></div>
+            <div><dt>Result for the full trip</dt><dd id="outFinal"></dd></div>
+          </dl>
+          <p class="formula">Calculation used: traveler time = Earth time &times; &radic;(1 &minus; &beta;&sup2;)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 4: SPACETIME DIAGRAM ============ -->
+    <section id="diagram">
+      <h2>Spacetime diagram</h2>
+      <p class="lead">
+        Position runs left to right and time runs upward, in the Earth's frame. Both axes use the same scale
+        (light-years and years), so a ray of light is always drawn at 45&deg;. The diagram follows the velocity and journey time set in the simulation.
+      </p>
+      <div class="panel diagram-panel">
+        <svg id="diagramSvg" viewBox="0 0 740 490" role="img" aria-label="Spacetime diagram with the Earth twin's vertical worldline and the traveling twin's outbound and return worldlines"></svg>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 5: PROJECT NOTES ============ -->
+    <section id="notes">
+      <h2>Project notes</h2>
+      <p class="lead">Write here as you go. Notes save automatically in this browser.</p>
+      <div class="notes-grid" id="notesGrid"></div>
+      <div class="notes-footer">
+        <span class="save-status" id="noteStatus" role="status">Nothing typed yet.</span>
+        <button type="button" class="btn ghost small" id="clearNotes">Clear all notes</button>
+      </div>
+    </section>
+
+    <!-- ============ FEATURE 6: PROJECT OVERVIEW ============ -->
+    <section id="overview">
+      <h2>Project overview</h2>
+
+      <div class="overview-grid">
+        <article class="panel">
+          <h3>What is the Twin Paradox?</h3>
+          <p>Two twins start together. One stays on Earth. The other travels to a distant point at very high speed and returns. When they meet, the traveling twin has aged less. It is called a paradox because each twin can say the other one was moving, but the situation is not symmetrical: only the traveler turns around, so only the traveler changes reference frames.</p>
+        </article>
+        <article class="panel">
+          <h3>Why does time dilation occur?</h3>
+          <p>In special relativity, the speed of light is the same for every observer. To keep that true, the time between two events must depend on how the observer is moving. A clock that moves relative to you ticks more slowly as measured by you. The effect is tiny at everyday speeds and large close to the speed of light.</p>
+        </article>
+        <article class="panel">
+          <h3>What is proper time?</h3>
+          <p>Proper time is the time measured by a single clock that travels along with the events it times. The traveling twin's elapsed time is their proper time along their path through spacetime. On a spacetime diagram, the path with the turnaround is shorter in proper time than the straight path that stays on Earth.</p>
+        </article>
+        <article class="panel">
+          <h3>What the digital simulation calculates</h3>
+          <p>For a chosen &beta; = v/c and an Earth-frame journey time, it computes the traveler's time as Earth time &times; &radic;(1 &minus; &beta;&sup2;). It then shows the age difference and draws the matching worldlines. It assumes constant speed and an instant turnaround, and it does not model acceleration.</p>
+        </article>
+      </div>
+
+      <div class="compare">
+        <article class="panel physical">
+          <h3>Physical demonstration</h3>
+          <p>The physical model is a hands-on way to picture moving coordinate systems. Its parts move at ordinary motor speeds, so it does <strong>not</strong> experience measurable relativistic time dilation. It shows the geometry of the idea: a frame that moves, a path that turns around, and why the two paths are not equivalent.</p>
+        </article>
+        <article class="panel theoretical">
+          <h3>Theoretical calculation</h3>
+          <p>The numbers on this site come from the special-relativity formula, not from the model. They describe what clocks would show for a real trip at the chosen fraction of light speed. Use the model to build understanding and the calculation to get the values.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Twin Paradox Lab &ndash; college engineering project prototype. Works offline; progress and notes stay in this browser.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
