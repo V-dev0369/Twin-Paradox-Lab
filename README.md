@@ -1,71 +1,191 @@
 # Twin Paradox Lab
 
-A small website to plan, track and present the college engineering project:
+An interactive special-relativity laboratory, digital simulation, and project planning companion for the college engineering project:
 
-**"Hands-On Demonstration of the Twin Paradox Using a Moving Coordinate-System Space-Time Fabric to Illustrate Time Dilation in Special Relativity."**
+> **"Hands-On Demonstration of the Twin Paradox Using a Moving Coordinate-System Space-Time Fabric to Illustrate Time Dilation in Special Relativity."**
 
-Built with plain HTML, CSS and JavaScript (SVG for diagrams). No frameworks, no Node.js, no database, no internet needed.
+Designed as an educational tool for college engineering students, professors, and relativity enthusiasts. Built with clean, standards-compliant HTML5, CSS3, SVG, and Vanilla JavaScript—100% offline with zero external dependencies.
 
-## Files
+---
+
+## Table of Contents
+1. [Overview & Project Objective](#overview--project-objective)
+2. [Project File Structure](#project-file-structure)
+3. [How to Launch the Website](#how-to-launch-the-website)
+   - [Option 1: One-Click Run on Windows (run.bat)](#option-1-one-click-run-on-windows-runbat)
+   - [Option 2: VS Code Task](#option-2-vs-code-task)
+   - [Option 3: VS Code Live Server](#option-3-vs-code-live-server)
+   - [Option 4: Direct Browser File Launch](#option-4-direct-browser-file-launch)
+4. [Scientific Foundations & Calculations](#scientific-foundations--calculations)
+5. [Key Features & Capabilities](#key-features--capabilities)
+   - [Hero Section](#hero-section)
+   - [Interactive Journey Explainer](#interactive-journey-explainer)
+   - [Digital Relativity Simulator](#digital-relativity-simulator)
+   - [Minkowski Spacetime Diagram](#minkowski-spacetime-diagram)
+   - [Ten-Stage Project Roadmap](#ten-stage-project-roadmap)
+   - [Persistent Engineering Notes](#persistent-engineering-notes)
+   - [Physical Demonstration vs. Theory Matrix](#physical-demonstration-vs-theory-matrix)
+6. [Testing & Verification](#testing--verification)
+7. [Engineering Assumptions & Known Limitations](#engineering-assumptions--known-limitations)
+
+---
+
+## Overview & Project Objective
+
+The Twin Paradox is one of the most famous thought experiments in modern physics:
+One twin remains on Earth in an inertial frame, while the other travels at a high fraction of the speed of light ($\beta = v/c$) to a distant point and returns. When they reunite, the traveling twin is measurably younger than the Earth twin.
+
+This website serves two distinct roles:
+1. **Digital Simulation & Spacetime Visualizer:** Computes exact relativistic proper times, Lorentz factors ($\gamma$), turnaround distances, and plots live Minkowski spacetime worldlines with moving coordinate simultaneity slices.
+2. **Project Companion:** Organizes the engineering roadmap, hardware component selection, budget, testing, and presentation for building the companion physical mechanical model (a motorized coordinate-system fabric demonstrating turnaround geometry).
+
+---
+
+## Project File Structure
 
 ```
-relativity-lab/
-    index.html   page structure and all six sections
-    style.css    dark space-research theme, responsive layout
-    script.js    calculations, roadmap, simulation, diagram, notes
-    README.md    this file
+Twin-Paradox-Lab/
+├── index.html          # Semantic HTML5 structure for all 7 laboratory sections
+├── style.css           # Premium dark space-research visual theme & responsive styles
+├── script.js           # TwinMath engine, rAF animation, Minkowski visualizer & storage
+├── server.py           # Python local HTTP server with automatic port & duplicate detection
+├── run.bat             # One-click Windows launch script
+├── test_math.js        # Automated Node.js physics validation test suite
+├── .vscode/
+│   └── tasks.json      # VS Code launch and testing tasks
+└── README.md           # Complete academic & engineering documentation
 ```
 
-## Run it in VS Code (Windows)
+---
 
-1. Install Visual Studio Code and the **Live Server** extension (by Ritwick Dey): open the Extensions panel (Ctrl+Shift+X), search "Live Server", click Install.
-2. Copy the `relativity-lab` folder somewhere on your PC, for example `C:\Projects\relativity-lab`.
-3. In VS Code choose **File > Open Folder...** and select the `relativity-lab` folder.
-4. Open `index.html`, then right-click in the editor and choose **Open with Live Server** (or click **Go Live** in the bottom-right status bar).
-5. The site opens in your browser, usually at `http://127.0.0.1:5500`.
+## How to Launch the Website
 
-You can also double-click `index.html` to open it directly; everything works that way too.
+### Option 1: One-Click Run on Windows (run.bat) — Recommended
+1. Open the project folder in Windows File Explorer.
+2. Double-click `run.bat`.
+3. The script will:
+   - Detect Python (`python` or `py`).
+   - Check port availability starting at `8000`.
+   - Prevent duplicate servers (if already running, it brings up your existing session).
+   - Launch a local HTTP server bound to `127.0.0.1`.
+   - Open your default web browser automatically at `http://127.0.0.1:8000/`.
+4. **To Stop:** Close the command prompt window or press `Ctrl+C`.
 
-## What is on the site
+### Option 2: VS Code Task
+1. Open the project folder in VS Code (`File > Open Folder...`).
+2. Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and select **Tasks: Run Task**.
+3. Choose **Run Twin Paradox Lab** (or press `Ctrl+Shift+B`).
+4. The local server starts and opens your browser.
 
-| Section | What it does |
-|---|---|
-| Home | Title, introduction, objective, animated Earth and spacecraft, Start Exploring button |
-| Journey | 10 project stages, each with a status selector. Progress saves in the browser |
-| Simulation | Earth twin and traveling twin, velocity 0 to 0.99c, journey time, Play / Pause / Reset, elapsed times and age difference |
-| Diagram | SVG spacetime diagram that updates with the velocity and journey time |
-| Notes | Six note boxes (ideas, components, budget, problems, solutions, next steps) that save automatically |
-| Overview | Plain-English explanation, with the physical model clearly separated from the theoretical calculation |
+### Option 3: VS Code Live Server
+1. If you have the popular *Live Server* extension (by Ritwick Dey) installed:
+2. Right-click `index.html` in the file explorer and select **Open with Live Server**.
+3. The site opens at `http://127.0.0.1:5500/`.
 
-## The calculation
+### Option 4: Direct Browser File Launch (Fallback)
+- You can double-click `index.html` directly from File Explorer.
+- The entire application works completely offline via `file:///` URLs (storage, calculations, animations, and diagrams remain fully operational).
 
+---
+
+## Scientific Foundations & Calculations
+
+The simulation implements the standard idealized Special Relativity model:
+- **Reference Frame:** Earth is treated as an unaccelerated inertial frame.
+- **Velocity Ratio:** $\beta = v/c$, where $0 \le \beta < 1$.
+- **Earth Round-Trip Time:** $T$ years.
+- **Turnaround:** Occurs at $t_{\text{Earth}} = T/2$.
+- **Acceleration Duration:** Approximated as instantaneous at turnaround to isolate kinetic time dilation.
+
+### Equations:
+1. **Lorentz Factor:**
+   $$\gamma = \frac{1}{\sqrt{1 - \beta^2}}$$
+2. **Traveler Proper Time ($\tau$):**
+   $$\tau = T \sqrt{1 - \beta^2} = \frac{T}{\gamma}$$
+3. **Elapsed Age Difference ($\Delta t$):**
+   $$\Delta t = T - \tau = T \left(1 - \sqrt{1 - \beta^2}\right)$$
+4. **Turnaround Distance ($d$):**
+   $$d = \frac{\beta \cdot c \cdot T}{2} = \frac{\beta \cdot T}{2} \text{ light-years (when } c = 1\text{)}$$
+5. **Instantaneous Position at Earth Time $t$:**
+   $$x(t) = \begin{cases} \beta t & \text{if } t \le T/2 \\ \beta (T - t) & \text{if } t > T/2 \end{cases}$$
+
+---
+
+## Key Features & Capabilities
+
+### Hero Section
+- Bold, impactful headline: **"ONE JOURNEY. TWO AGES."**
+- Concise explanatory subtitle and academic project badge.
+- Interactive space graphic featuring a multi-layered Earth, orbital trajectories, turnaround beacon, and an animated relativistic spacecraft.
+- Quick navigation buttons: *Explore Simulation* and *Understand the Journey*.
+
+### Interactive Journey Explainer
+Breaks down the paradox into 3 interactive stages:
+- **Stage 1 (Departure & Outbound Travel):** Establishes initial synchronization and shows outgoing signals.
+- **Stage 2 (The Turnaround Event):** Details the symmetry-breaking frame transition and the swiveling of the traveler's simultaneity plane.
+- **Stage 3 (Return & Clock Comparison):** Direct side-by-side clock readout proving that the traveler experienced less proper time.
+
+### Digital Relativity Simulator
+- Real-time interactive controls for $\beta$ ($0$ to $0.99$) and $T$ ($1$ to $100$ years).
+- Independent animation speed multipliers ($0.5\times$, $1.0\times$, $2.0\times$) that alter visual playback without altering physics calculations.
+- Synchronized spacecraft trajectory with automatic direction-flip upon return.
+- High-precision clock tiles: Earth elapsed time, traveler proper time ($\tau$), age difference ($\Delta t$), Lorentz factor ($\gamma$), and maximum turnaround distance.
+- Milestone phase badges: *Departure*, *Outbound*, *Turnaround*, *Return*, and *Reunion*.
+
+### Minkowski Spacetime Diagram
+- Scaled spacetime graph ($x$ horizontal in light-years, $t$ vertical in years) with $45^\circ$ light cone.
+- Live marker synchronized with the simulator showing the exact spacetime coordinates of both twins.
+- **Moving Coordinate System Toggle:** Displays the traveler's lines of simultaneity (slope $= +\beta$ outbound, $-\beta$ return). Visually reveals the *simultaneity jump* across Earth's timeline during turnaround.
+
+### Ten-Stage Project Roadmap
+- Covers all 10 stages from initial conceptualization to final academic demonstration.
+- Status selector for each stage (*Not Started*, *In Progress*, *Completed*).
+- Live percentage calculation and progress fill bar.
+- Automatically saved to `localStorage` under the key `relativityLab.roadmap`.
+
+### Persistent Engineering Notes
+- Six categorized lab notebook cards:
+  1. *Project Ideas & Theoretical Concepts*
+  2. *Required Hardware & Electronics*
+  3. *Budget & Sourcing Estimates*
+  4. *Encountered Technical Challenges*
+  5. *Engineered Solutions & Fixes*
+  6. *Next Action Items & Presentation Prep*
+- Debounced autosave (350ms) with visible timestamps.
+- Clear-all action with confirmation modal to prevent accidental data loss.
+- Automatically saved to `localStorage` under the key `relativityLab.notes`.
+
+### Physical Demonstration vs. Theory Matrix
+Includes an academic comparison table clarifying what the math calculates, what the simulation visualizes, what the mechanical model demonstrates, and what real-world experiments have verified.
+
+---
+
+## Testing & Verification
+
+An automated physics test harness is included in `test_math.js`. It validates all requirements from Part 9 of the specification.
+
+To execute the test suite:
+```powershell
+node test_math.js
 ```
-beta          = v / c
-travelerTime  = earthTime * sqrt(1 - beta * beta)
-ageDifference = earthTime - travelerTime
-```
 
-Example: beta = 0.6, Earth time = 10 years gives traveler time = 8 years and an age difference of 2 years.
-At beta = 0 both twins experience the same time.
+### Verified Test Cases:
+| Test Case | Inputs | Expected Values | Result |
+|---|---|---|---|
+| **Test 1: Stationary** | $\beta = 0$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 10$, $\Delta t = 0$, $\gamma = 1.0$, $d = 0\text{ ly}$ | **PASSED** |
+| **Test 2: Moderate Relativistic** | $\beta = 0.6$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 8$, $\Delta t = 2$, $\gamma = 1.25$, $d = 3\text{ ly}$ | **PASSED** |
+| **Test 3: High Relativistic** | $\beta = 0.8$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 6$, $\Delta t = 4$, $\gamma \approx 1.6667$, $d = 4\text{ ly}$ | **PASSED** |
+| **Test 4: Ultra-Relativistic** | $\beta = 0.99$, $T = 10\text{ y}$ | $\tau \approx 1.4107$, $\Delta t \approx 8.5893$, $\gamma \approx 7.0888$, $d = 4.95\text{ ly}$, finite | **PASSED** |
+| **Test 5: Zero Boundary** | $\beta = 0$, $T = 0\text{ y}$ | All elapsed times $= 0$, $\gamma = 1.0$, $d = 0$, no `NaN` or `Infinity` | **PASSED** |
 
-This is the idealized special-relativity result: constant speed, instant turnaround, no acceleration effects. The animation speed (Slow / Normal / Fast) only changes how quickly the picture plays and never changes the physics.
+---
 
-**The physical model does not show real relativistic time dilation.** Motors move at ordinary speeds, where the effect is far too small to measure. The model illustrates the geometry of moving coordinate systems; the numbers come from the formula.
+## Engineering Assumptions & Known Limitations
 
-## How to test the main features
+1. **Instantaneous Turnaround:** The simulation assumes constant velocity outbound and return, treating turnaround as instantaneous. In a physical spacecraft, gradual acceleration would occur, during which proper time accumulates via $\tau = \int \sqrt{1 - v(t)^2/c^2} \, dt$.
+2. **Physical Model Scope:** The companion physical mechanical model (fabric moving on motorized rollers) illustrates coordinate transformations geometrically; it does **not** experience measurable relativistic time dilation at macroscopic motor speeds.
+3. **Browser Storage Scope:** Notes and roadmap statuses persist inside your specific web browser profile using `localStorage`. Clearing browser cookies and website data will remove locally saved notes.
 
-1. **Navigation**: click each link in the top bar; the page scrolls to that section and the link highlights.
-2. **Roadmap**: set stage 1 to Completed and stage 2 to In Progress. The progress bar updates. Refresh the page (F5): the statuses are still there.
-3. **Notes**: type in any box, wait a moment until "Saved at ..." appears, refresh: the text is still there.
-4. **Simulation**: leave velocity at 0.60 and journey time at 10, press Play and wait for the trip to finish. The final values should be Earth 10.00 years, traveler 8.00 years, difference 2.00 years. Pause stops it, Play resumes it, Reset returns it to the start.
-5. **Zero velocity**: set velocity to 0. Both elapsed times should always be equal and the difference 0.00.
-6. **Diagram**: change the velocity and the journey time. The orange worldline should lean further out at higher velocity, and the legend values should match the simulation.
-7. **Invalid input**: type 1.5 or abc in the velocity box, or 0 in the journey-time box. A red message appears and the simulation keeps its last valid value.
+---
 
-## Still to improve
-
-- Acceleration and the turnaround are idealized (instant). A fuller model would add them.
-- The diagram shows the Earth frame only; it does not draw the traveler's own axes or simultaneity lines.
-- No export of notes or progress (for example to a file). Data lives only in this browser; clearing browser data deletes it.
-- The on-screen spacecraft distance is scaled for display, so it is a visual guide; use the readouts for exact distances.
-- Add your own photos, build log and measurements from the physical model.
+*Twin Paradox Lab &bull; College Engineering Project Prototype &bull; 100% Offline & Free Open Source*
