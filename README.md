@@ -125,12 +125,25 @@ Breaks down the paradox into 3 interactive stages:
 - **Stage 2 (The Turnaround Event):** Details the symmetry-breaking frame transition and the swiveling of the traveler's simultaneity plane.
 - **Stage 3 (Return & Clock Comparison):** Direct side-by-side clock readout proving that the traveler experienced less proper time.
 
-### Digital Relativity Simulator
-- Real-time interactive controls for $\beta$ ($0$ to $0.99$) and $T$ ($1$ to $100$ years).
-- Independent animation speed multipliers ($0.5\times$, $1.0\times$, $2.0\times$) that alter visual playback without altering physics calculations.
-- Synchronized spacecraft trajectory with automatic direction-flip upon return.
-- High-precision clock tiles: Earth elapsed time, traveler proper time ($\tau$), age difference ($\Delta t$), Lorentz factor ($\gamma$), and maximum turnaround distance.
-- Milestone phase badges: *Departure*, *Outbound*, *Turnaround*, *Return*, and *Reunion*.
+### 3D Spacetime Fabric & Digital Relativity Simulator
+- **Interactive 3D Spacetime Fabric Canvas:** Renders a luminous 3D perspective spacetime grid with spatial coordinate lines in light-years and vertical Earth coordinate time in years.
+- **Pure Scientific Visualization:** Free of cartoon figurines or aging portraits; models the journey through precision scientific coordinate instrumentation, Earth baseline station, and relativistic spacecraft.
+- **True Perspective 3D Orbit & Zoom:** Drag to rotate the pitch and azimuth angles in real time; scroll wheel to zoom in/out; one-click *Reset 3D View* button.
+- **Dynamic Glowing Worldlines:**
+  - *Earth Worldline (Electric Cyan):* Pure vertical coordinate trajectory with proper-time tick discs every 1 year.
+  - *Traveler Outbound Worldline (Relativistic Amber):* Oblique trajectory out to turnaround $(d, T/2)$ with stretched proper-time ticks ($\tau_k = \gamma t_k$).
+  - *Traveler Return Worldline (Radiant Emerald Green):* Oblique return trajectory to reunion $(0, T)$ with continuing proper-time ticks.
+- **Moving Coordinate Simultaneity Slice:** Visualizes the traveler's tilted plane of simultaneity slicing through spacetime. During turnaround, watch the plane pivot dynamically, demonstrating the special-relativity frame transition without gravitational distortion.
+- **Turnaround Distance Slider & Dual Synchronization:** Sliders for both velocity ($\beta = v/c$), turnaround distance ($d$ light-years), and Earth round-trip duration ($T$ years) stay dynamically linked via $T = 2d/\beta$.
+- **Scientific Scenario Presets:** One-click presets for standard benchmarks, including:
+  - *Spec Benchmark:* $\beta = 0.40, d = 4.0\text{ ly} \implies T = 20\text{ y}, \tau \approx 18.33\text{ y}, \Delta t \approx 1.67\text{ y}$
+  - *Classic Text:* $\beta = 0.60, d = 3.0\text{ ly} \implies T = 10\text{ y}, \tau = 8.00\text{ y}, \Delta t = 2.00\text{ y}$
+  - *High Relativistic:* $\beta = 0.80, d = 4.0\text{ ly} \implies T = 10\text{ y}, \tau = 6.00\text{ y}, \Delta t = 4.00\text{ y}$
+  - *Ultra-Relativistic:* $\beta = 0.99, d = 4.95\text{ ly} \implies T = 10\text{ y}, \tau \approx 1.41\text{ y}, \Delta t \approx 8.59\text{ y}$
+- **Controls & Pacing:** Play / Pause / Reset / **Replay** (restarts from departure and plays immediately), with animation pacing multipliers ($0.5\times, 1.0\times, 2.0\times$).
+- **High-Precision Metric Readouts:** Earth elapsed time, traveler proper time ($\tau$), age difference ($\Delta t$), Lorentz factor ($\gamma$), turnaround distance ($d$), and exact event coordinates:
+  - *Turnaround Event:* $(t = T/2\text{ y}, x = d\text{ ly})$
+  - *Reunion Event:* $(t = T\text{ y}, x = 0\text{ ly})$
 
 ### Minkowski Spacetime Diagram
 - Scaled spacetime graph ($x$ horizontal in light-years, $t$ vertical in years) with $45^\circ$ light cone.
@@ -173,6 +186,7 @@ node test_math.js
 | Test Case | Inputs | Expected Values | Result |
 |---|---|---|---|
 | **Test 1: Stationary** | $\beta = 0$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 10$, $\Delta t = 0$, $\gamma = 1.0$, $d = 0\text{ ly}$ | **PASSED** |
+| **Spec Benchmark (Req. 5)** | $\beta = 0.40$, $d = 4.0\text{ ly}$ | $T = 20\text{ y}$, $\tau \approx 18.33\text{ y}$, $\Delta t \approx 1.67\text{ y}$, Turn $(10, 4)$, Reunion $(20, 0)$ | **PASSED** |
 | **Test 2: Moderate Relativistic** | $\beta = 0.6$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 8$, $\Delta t = 2$, $\gamma = 1.25$, $d = 3\text{ ly}$ | **PASSED** |
 | **Test 3: High Relativistic** | $\beta = 0.8$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 6$, $\Delta t = 4$, $\gamma \approx 1.6667$, $d = 4\text{ ly}$ | **PASSED** |
 | **Test 4: Ultra-Relativistic** | $\beta = 0.99$, $T = 10\text{ y}$ | $\tau \approx 1.4107$, $\Delta t \approx 8.5893$, $\gamma \approx 7.0888$, $d = 4.95\text{ ly}$, finite | **PASSED** |

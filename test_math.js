@@ -47,6 +47,26 @@ console.log("TEST CASE 1: Stationary Observer (beta = 0, T = 10 years)");
   assert("Turnaround distance equals 0.0 light-years", dist === 0, dist, 0);
 }
 
+// TEST CASE SPEC (Requirement 5): beta = 0.40, distance = 4 light-years
+console.log("\nTEST CASE SPEC (Requirement 5): Benchmark (beta = 0.40, distance = 4 ly)");
+{
+  const beta = 0.40;
+  const dist = 4.0;
+  const T = TwinMath.totalTimeFromDistance(dist, beta);
+  const travelerTime = TwinMath.travelerTime(T, beta);
+  const diff = TwinMath.ageDifference(T, beta);
+  const turnEvent = TwinMath.turnaroundEvent(T, beta);
+  const reunionEv = TwinMath.reunionEvent(T);
+
+  assert("Earth-frame journey time = 20 years", approxEqual(T, 20), T, 20);
+  assert("Traveler proper time is approx 18.33 years", approxEqual(travelerTime, 18.33, 0.01), travelerTime.toFixed(2), "18.33");
+  assert("Age difference is approx 1.67 years", approxEqual(diff, 1.67, 0.01), diff.toFixed(2), "1.67");
+  assert("Turnaround event t = 10 years", approxEqual(turnEvent.t, 10), turnEvent.t, 10);
+  assert("Turnaround event x = 4 light-years", approxEqual(turnEvent.x, 4), turnEvent.x, 4);
+  assert("Reunion event t = 20 years", approxEqual(reunionEv.t, 20), reunionEv.t, 20);
+  assert("Reunion event x = 0 light-years", approxEqual(reunionEv.x, 0), reunionEv.x, 0);
+}
+
 // TEST CASE 2: beta = 0.6, T = 10 years
 console.log("\nTEST CASE 2: Classical Relativistic Benchmark (beta = 0.6, T = 10 years)");
 {

@@ -1,6 +1,6 @@
 /* =====================================================================
    TWIN PARADOX LAB — SCRIPT.JS
-   Scientific Simulation Engine, Minkowski Visualizer, & Project Planner
+   Scientific Spacetime Fabric Visualization & Special Relativity Engine
    ===================================================================== */
 
 /* ---------- 1. TwinMath: Pure Idealized Special Relativity ---------- */
@@ -8,6 +8,8 @@ const TwinMath = {
   MAX_BETA: 0.99,
   MIN_TIME: 1,
   MAX_TIME: 100,
+  MIN_DIST: 0.1,
+  MAX_DIST: 50,
 
   /* Lorentz factor gamma = 1 / sqrt(1 - beta^2) */
   gamma(beta) {
@@ -35,9 +37,32 @@ const TwinMath = {
     return t <= half ? beta * t : beta * (totalTime - t);
   },
 
-  /* Max turnaround distance from Earth (light-years) */
+  /* Max turnaround distance from Earth (light-years): d = beta * totalTime / 2 */
   maxDistance(totalTime, beta) {
     return (beta * totalTime) / 2;
+  },
+
+  /* Calculate Earth-frame journey duration from turnaround distance d and beta:
+     Since d = beta * T / 2, T = 2 * d / beta */
+  totalTimeFromDistance(distance, beta) {
+    if (beta <= 0) return 0;
+    return (2 * distance) / beta;
+  },
+
+  /* Spacetime coordinates of the Turnaround Event: (t, x) in Earth frame */
+  turnaroundEvent(totalTime, beta) {
+    return {
+      t: totalTime / 2,
+      x: (beta * totalTime) / 2
+    };
+  },
+
+  /* Spacetime coordinates of the Reunion Event: (t, x) in Earth frame */
+  reunionEvent(totalTime) {
+    return {
+      t: totalTime,
+      x: 0
+    };
   },
 
   /* Validation helpers */
@@ -61,6 +86,18 @@ const TwinMath = {
     }
     if (v < TwinMath.MIN_TIME || v > TwinMath.MAX_TIME) {
       return { ok: false, message: "Journey time must be between " + TwinMath.MIN_TIME + " and " + TwinMath.MAX_TIME + " years." };
+    }
+    return { ok: true, value: v };
+  },
+
+  validateDistance(raw) {
+    const text = String(raw).trim();
+    const v = Number(text);
+    if (text === "" || !Number.isFinite(v)) {
+      return { ok: false, message: "Please enter a valid numeric turnaround distance in light-years." };
+    }
+    if (v < TwinMath.MIN_DIST || v > TwinMath.MAX_DIST) {
+      return { ok: false, message: "Turnaround distance must be between " + TwinMath.MIN_DIST + " and " + TwinMath.MAX_DIST + " light-years." };
     }
     return { ok: true, value: v };
   }
@@ -147,7 +184,6 @@ if (typeof document !== "undefined") {
         });
       }
 
-      // Active Section Highlighting
       const links = Array.from(document.querySelectorAll("[data-nav]"));
       const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
 
@@ -169,13 +205,13 @@ if (typeof document !== "undefined") {
       updateNavHighlight();
     })();
 
-    /* ---------- 5. Interactive Journey Explainer (Part 7) ---------- */
+    /* ---------- 5. Interactive Journey Explainer (Scientific Schematic) ---------- */
     const JOURNEY_STAGES = [
       {
         id: 1,
         title: "Stage 01: Departure & Outbound Travel",
         badge: "Outbound Flight",
-        text: "The twins start together on Earth with their clocks synchronized at t = 0. The traveling twin accelerates into deep space and then coasts at a constant relativistic speed beta = v/c. In Earth's inertial frame, time on the moving ship dilates by gamma = 1/sqrt(1 - beta^2). While in uniform motion, each twin observes the other's clock ticking slower, which creates the apparent paradox.",
+        text: "The Earth baseline station and the traveling spacecraft synchronize coordinate clocks at t = 0. The spacecraft accelerates away and cruises at constant relativistic speed beta = v/c. In Earth's coordinate frame, clocks onboard the moving craft accumulate proper time at rate dtau = dt * sqrt(1 - beta^2). Both observers detect symmetric Doppler frequency shifts while coasting uniformly, creating the apparent paradox.",
         draw(svg) {
           svg.innerHTML = `
             <defs>
@@ -185,23 +221,25 @@ if (typeof document !== "undefined") {
                 <stop offset="100%" stop-color="#0a1d3d"/>
               </radialGradient>
             </defs>
-            <!-- Track Line -->
-            <line x1="80" y1="110" x2="380" y2="110" stroke="#1f3a66" stroke-width="2" stroke-dasharray="4 6"/>
-            <!-- Earth -->
-            <circle cx="80" cy="110" r="32" fill="url(#stageEarthGrad)"/>
-            <text x="80" y="165" text-anchor="middle" font-size="12" fill="#80d8ff" font-weight="600">Earth Twin</text>
-            <text x="80" y="182" text-anchor="middle" font-size="11" fill="#93abd0">t_earth = 2.0 y</text>
-            <!-- Outbound Spacecraft moving right -->
-            <g transform="translate(260 110)">
+            <!-- Coordinate Grid Baseline -->
+            <line x1="50" y1="110" x2="410" y2="110" stroke="#1f3a66" stroke-width="2" stroke-dasharray="4 6"/>
+            <!-- Earth Station Anchor -->
+            <circle cx="80" cy="110" r="30" fill="url(#stageEarthGrad)"/>
+            <circle cx="80" cy="110" r="36" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="80" y="160" text-anchor="middle" font-size="11" fill="#80d8ff" font-weight="700">Earth Baseline Station</text>
+            <text x="80" y="176" text-anchor="middle" font-size="11" fill="#93abd0" font-family="var(--font-mono)">t_earth = 2.0 y</text>
+            <!-- Spacecraft Traveling Outbound -->
+            <g transform="translate(280 110)">
               <polygon points="-24,-4 -36,0 -24,4 -20,0" fill="#f59e0b"/>
               <polygon points="18,0 -16,-9 -10,0 -16,9" fill="#f0f6fc"/>
               <polygon points="12,0 -12,-5 -8,0 -12,5" fill="#00f0ff"/>
-              <text x="0" y="-22" text-anchor="middle" font-size="12" fill="#f59e0b" font-weight="600">Traveler (&rarr; 0.6c)</text>
-              <text x="0" y="32" text-anchor="middle" font-size="11" fill="#f59e0b">tau = 1.6 y</text>
+              <circle cx="0" cy="0" r="2.5" fill="#030712"/>
+              <text x="0" y="-22" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">Relativistic Spacecraft (&rarr; v)</text>
+              <text x="0" y="30" text-anchor="middle" font-size="11" fill="#f59e0b" font-family="var(--font-mono)">tau_proper = 1.6 y</text>
             </g>
-            <!-- Light Signals -->
-            <path d="M90 100 Q 170 80, 250 100" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <text x="170" y="75" text-anchor="middle" font-size="11" fill="#00f0ff">Outgoing Doppler Radio Signals</text>
+            <!-- Outgoing Doppler Radio Signals -->
+            <path d="M110 100 Q 195 80, 270 100" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="195" y="75" text-anchor="middle" font-size="11" fill="#00f0ff">Outbound Light Signal Transmission (c = 1)</text>
           `;
         }
       },
@@ -209,31 +247,30 @@ if (typeof document !== "undefined") {
         id: 2,
         title: "Stage 02: The Turnaround Event",
         badge: "Symmetry Break",
-        text: "At the halfway point in Earth's frame, the traveler fires engines to reverse direction toward Earth. Crucially: the traveler changes inertial reference frames. In special relativity, an observer's line of simultaneity (what events across space they consider to be happening 'right now') has slope proportional to velocity. During turnaround, this line of simultaneity swivels forward across Earth's timeline. It is this frame transition—not mechanical acceleration forces ticking clocks slower—that breaks the symmetry.",
+        text: "At the destination distance d = beta * T / 2, the spacecraft decelerates and reverses direction toward Earth. This event introduces physical asymmetry: the spacecraft changes inertial reference frames. In Minkowski spacetime, an observer's plane of simultaneity has slope beta. Reversing velocity from +beta to -beta swivels the traveler's simultaneity plane across Earth's timeline, causing a jump Delta t = beta^2 * T on the Earth clock.",
         draw(svg) {
           svg.innerHTML = `
-            <!-- Turnaround Point Visual -->
-            <line x1="60" y1="110" x2="380" y2="110" stroke="#1f3a66" stroke-width="2" stroke-dasharray="4 6"/>
-            <!-- Turnaround Beacon -->
+            <line x1="50" y1="110" x2="410" y2="110" stroke="#1f3a66" stroke-width="2" stroke-dasharray="4 6"/>
+            <!-- Turnaround Beacon Station -->
             <g transform="translate(360 110)">
-              <circle cx="0" cy="0" r="24" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="0" cy="0" r="26" fill="rgba(245, 158, 11, 0.15)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/>
               <circle cx="0" cy="0" r="6" fill="#f59e0b"/>
-              <text x="0" y="45" text-anchor="middle" font-size="12" fill="#f59e0b" font-weight="600">Turnaround Beacon</text>
+              <text x="0" y="46" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">Turnaround Beacon Event</text>
             </g>
             <!-- Frame Switch Arc -->
-            <path d="M360 70 A 40 40 0 0 0 360 150" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="3 3"/>
-            <!-- Rotating Spacecraft -->
+            <path d="M360 65 A 45 45 0 0 0 360 155" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="3 3"/>
+            <!-- Reversing Spacecraft -->
             <g transform="translate(360 110) rotate(180)">
               <polygon points="18,0 -16,-9 -10,0 -16,9" fill="#f0f6fc"/>
               <polygon points="12,0 -12,-5 -8,0 -12,5" fill="#f59e0b"/>
             </g>
-            <!-- Earth Marker on Left -->
-            <circle cx="60" cy="110" r="20" fill="#2563eb"/>
-            <text x="60" y="150" text-anchor="middle" font-size="11" fill="#80d8ff">Earth</text>
-            <!-- Simultaneity Shift Bracket -->
-            <line x1="60" y1="80" x2="360" y2="100" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
-            <line x1="60" y1="140" x2="360" y2="120" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
-            <text x="210" y="65" text-anchor="middle" font-size="11" fill="#10b981" font-weight="600">Simultaneity Plane Swivel (&Delta;t gap on Earth)</text>
+            <!-- Earth Station on Left -->
+            <circle cx="70" cy="110" r="22" fill="#2563eb"/>
+            <text x="70" y="150" text-anchor="middle" font-size="11" fill="#80d8ff">Earth Base</text>
+            <!-- Simultaneity Plane Swivel Bracket -->
+            <line x1="70" y1="75" x2="360" y2="100" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="70" y1="145" x2="360" y2="120" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="215" y="60" text-anchor="middle" font-size="11" fill="#10b981" font-weight="700">Simultaneity Plane Shift: Delta t = beta^2 * T</text>
           `;
         }
       },
@@ -241,7 +278,7 @@ if (typeof document !== "undefined") {
         id: 3,
         title: "Stage 03: Return & Clock Comparison",
         badge: "Reunion & Proof",
-        text: "The traveler returns to Earth at velocity -beta. When the twins reunite in the same reference frame at the same location, their clocks can be directly compared without any ambiguity about simultaneity. The traveler's clock displays a smaller elapsed time than the Earth twin's clock. Both twins agree that the traveling twin is biologically younger because the traveler followed a bent spacetime worldline with less integrated proper time.",
+        text: "The spacecraft completes its return leg at velocity -beta and rejoins the Earth station. Because both worldlines intersect at the exact same spacetime event (the Reunion Event), their clocks are directly compared locally. The traveling twin's clock reads tau = T * sqrt(1 - beta^2), which is strictly less than Earth's elapsed coordinate time T. Both reference frames fully agree on this result.",
         draw(svg) {
           svg.innerHTML = `
             <defs>
@@ -250,26 +287,20 @@ if (typeof document !== "undefined") {
                 <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
               </radialGradient>
             </defs>
-            <!-- Reunion Zone -->
-            <circle cx="230" cy="110" r="60" fill="url(#reunionGlow)"/>
-            <circle cx="230" cy="110" r="32" fill="#2563eb"/>
-            <!-- Earth Twin -->
-            <g transform="translate(190 100)">
-              <circle cx="0" cy="0" r="8" fill="#00f0ff"/>
-              <path d="M-6 8 c0 -4 3 -6 6 -6 s6 2 6 6 v8 h-12 z" fill="#00f0ff"/>
-              <text x="0" y="-14" text-anchor="middle" font-size="11" fill="#00f0ff" font-weight="700">Earth Twin</text>
-              <text x="0" y="32" text-anchor="middle" font-size="12" fill="#00f0ff" font-weight="700">10.00 yrs</text>
-            </g>
-            <!-- Returned Traveling Twin -->
-            <g transform="translate(270 100)">
-              <circle cx="0" cy="0" r="8" fill="#f59e0b"/>
-              <path d="M-6 8 c0 -4 3 -6 6 -6 s6 2 6 6 v8 h-12 z" fill="#f59e0b"/>
-              <text x="0" y="-14" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">Traveler</text>
-              <text x="0" y="32" text-anchor="middle" font-size="12" fill="#f59e0b" font-weight="700">8.00 yrs</text>
-            </g>
+            <!-- Reunion Convergence Event -->
+            <circle cx="230" cy="100" r="60" fill="url(#reunionGlow)"/>
+            <circle cx="230" cy="100" r="28" fill="#2563eb"/>
+            <!-- Earth Station Clock Box -->
+            <rect x="70" y="65" width="115" height="70" rx="8" fill="#071533" stroke="#00f0ff" stroke-width="1.5"/>
+            <text x="127" y="90" text-anchor="middle" font-size="11" fill="#00f0ff" font-weight="700">Earth Clock</text>
+            <text x="127" y="116" text-anchor="middle" font-size="14" fill="#00f0ff" font-weight="700" font-family="var(--font-mono)">10.00 yrs</text>
+            <!-- Spacecraft Proper Time Clock Box -->
+            <rect x="275" y="65" width="115" height="70" rx="8" fill="#071533" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="332" y="90" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">Spacecraft Clock</text>
+            <text x="332" y="116" text-anchor="middle" font-size="14" fill="#f59e0b" font-weight="700" font-family="var(--font-mono)">8.00 yrs</text>
             <!-- Age Difference Callout -->
-            <rect x="145" y="170" width="170" height="32" rx="6" fill="#0f2042" stroke="#10b981" stroke-width="1.5"/>
-            <text x="230" y="191" text-anchor="middle" font-size="12" fill="#10b981" font-weight="700">Age Difference: 2.00 yrs younger</text>
+            <rect x="135" y="165" width="190" height="32" rx="6" fill="#0f2042" stroke="#10b981" stroke-width="1.5"/>
+            <text x="230" y="186" text-anchor="middle" font-size="12" fill="#10b981" font-weight="700">Proper Time Difference: Delta t = 2.00 yrs</text>
           `;
         }
       }
@@ -306,13 +337,13 @@ if (typeof document !== "undefined") {
       selectStage(1);
     })();
 
-    /* ---------- 6. Digital Relativity Simulator Engine (Part 8 & 9) ---------- */
-    const BASE_SIM_SECONDS = 12; // Duration of visual run at 1.0x speed
+    /* ---------- 6. Digital Relativity Simulator State & Controls ---------- */
+    const BASE_SIM_SECONDS = 12; // Pacing duration at 1.0x speed
 
     const sim = {
       beta: 0.60,
       total: 10,       // Earth-frame duration in years
-      progress: 0,     // Normalized 0 to 1
+      progress: 0,     // 0 to 1 through the journey
       playing: false,
       speed: 1.0,
       lastTimestamp: 0
@@ -323,6 +354,9 @@ if (typeof document !== "undefined") {
       betaNum: $("betaNum"),
       betaBadge: $("betaBadge"),
       betaHint: $("betaHint"),
+      distRange: $("distRange"),
+      distNum: $("distNum"),
+      distBadge: $("distBadge"),
       timeRange: $("timeRange"),
       timeNum: $("timeNum"),
       timeBadge: $("timeBadge"),
@@ -330,67 +364,513 @@ if (typeof document !== "undefined") {
       playBtn: $("playBtn"),
       pauseBtn: $("pauseBtn"),
       resetBtn: $("resetBtn"),
+      replayBtn: $("replayBtn"),
       simError: $("simError"),
       outEarth: $("outEarth"),
       outShip: $("outShip"),
       outDiff: $("outDiff"),
       outGamma: $("outGamma"),
       outDist: $("outDist"),
+      outTurnEvent: $("outTurnEvent"),
+      outReunionEvent: $("outReunionEvent"),
       outFinal: $("outFinal"),
-      earthClock: $("earthClock"),
-      shipClock: $("shipClock"),
-      shipGroup: $("shipGroup"),
-      shipFlip: $("shipFlip"),
-      turnaroundMarker: $("turnaroundMarker"),
-      turnDistanceLabel: $("turnDistanceLabel"),
       phaseDeparture: $("phaseDeparture"),
       phaseOutbound: $("phaseOutbound"),
       phaseTurnaround: $("phaseTurnaround"),
       phaseReturn: $("phaseReturn"),
-      phaseReunion: $("phaseReunion")
+      phaseReunion: $("phaseReunion"),
+      hudCoords: $("hudCoords"),
+      hudStageName: $("hudStageName"),
+      resetCamBtn: $("resetCamBtn"),
+      toggleTicksBtn: $("toggleTicksBtn"),
+      toggleSimulPlaneBtn: $("toggleSimulPlaneBtn"),
+      preset1Btn: $("preset1Btn"),
+      preset2Btn: $("preset2Btn"),
+      preset3Btn: $("preset3Btn"),
+      preset4Btn: $("preset4Btn")
     };
 
-    // Track Geometry Scaling
-    const TRACK_ORIGIN = 140; // Screen X of Earth craft position
-    const TRACK_SPAN = 620;   // Max screen span when beta = 0.99
+    /* ---------- 7. 3D Spacetime Fabric Canvas Engine (Central Visual) ---------- */
+    const fabricCanvas = $("fabricCanvas");
+    const fabricCtx = fabricCanvas ? fabricCanvas.getContext("2d") : null;
 
+    const fabricCam = {
+      pitch: 0.52,  // radians (~30 deg tilt)
+      yaw: -0.38,   // radians (~-22 deg azimuth)
+      zoom: 1.0,
+      isDragging: false,
+      startX: 0,
+      startY: 0,
+      showTicks: true,
+      showSimulPlane: true
+    };
+
+    function resizeFabricCanvas() {
+      if (!fabricCanvas || !fabricCanvas.parentElement) return;
+      const rect = fabricCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      fabricCanvas.width = rect.width * dpr;
+      fabricCanvas.height = rect.height * dpr;
+      fabricCtx.scale(dpr, dpr);
+      renderFabric();
+    }
+
+    window.addEventListener("resize", resizeFabricCanvas);
+
+    // Mouse / Touch Camera Orbit Controls
+    if (fabricCanvas) {
+      fabricCanvas.addEventListener("mousedown", (e) => {
+        fabricCam.isDragging = true;
+        fabricCam.startX = e.clientX;
+        fabricCam.startY = e.clientY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!fabricCam.isDragging) return;
+        const dx = e.clientX - fabricCam.startX;
+        const dy = e.clientY - fabricCam.startY;
+        fabricCam.startX = e.clientX;
+        fabricCam.startY = e.clientY;
+        fabricCam.yaw += dx * 0.007;
+        fabricCam.pitch = Math.max(0.12, Math.min(1.45, fabricCam.pitch - dy * 0.007));
+        renderFabric();
+      });
+
+      window.addEventListener("mouseup", () => {
+        fabricCam.isDragging = false;
+      });
+
+      fabricCanvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        fabricCam.zoom = Math.max(0.55, Math.min(2.2, fabricCam.zoom - e.deltaY * 0.0012));
+        renderFabric();
+      }, { passive: false });
+
+      // Touch interactions
+      fabricCanvas.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          fabricCam.isDragging = true;
+          fabricCam.startX = e.touches[0].clientX;
+          fabricCam.startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!fabricCam.isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - fabricCam.startX;
+        const dy = e.touches[0].clientY - fabricCam.startY;
+        fabricCam.startX = e.touches[0].clientX;
+        fabricCam.startY = e.touches[0].clientY;
+        fabricCam.yaw += dx * 0.007;
+        fabricCam.pitch = Math.max(0.12, Math.min(1.45, fabricCam.pitch - dy * 0.007));
+        renderFabric();
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        fabricCam.isDragging = false;
+      });
+    }
+
+    if (simUI.resetCamBtn) {
+      simUI.resetCamBtn.addEventListener("click", () => {
+        fabricCam.pitch = 0.52;
+        fabricCam.yaw = -0.38;
+        fabricCam.zoom = 1.0;
+        renderFabric();
+      });
+    }
+
+    if (simUI.toggleTicksBtn) {
+      simUI.toggleTicksBtn.addEventListener("click", () => {
+        fabricCam.showTicks = !fabricCam.showTicks;
+        simUI.toggleTicksBtn.classList.toggle("active", fabricCam.showTicks);
+        renderFabric();
+      });
+    }
+
+    if (simUI.toggleSimulPlaneBtn) {
+      simUI.toggleSimulPlaneBtn.addEventListener("click", () => {
+        fabricCam.showSimulPlane = !fabricCam.showSimulPlane;
+        simUI.toggleSimulPlaneBtn.classList.toggle("active", fabricCam.showSimulPlane);
+        renderFabric();
+      });
+    }
+
+    // 3D Spacetime Perspective Projection Function
+    function project3D(X, T_coord, Z) {
+      const d = Math.max(0.5, (sim.beta * sim.total) / 2);
+      const T = Math.max(1, sim.total);
+
+      // Centered world coordinates
+      const midX = d / 2;
+      const midT = T / 2;
+      const scaleX = 260 / Math.max(d, 4);
+      const scaleT = 240 / Math.max(T, 10);
+      const scaleZ = scaleX;
+
+      const px = (X - midX) * scaleX;
+      const py = (T_coord - midT) * scaleT; // T runs upwards!
+      const pz = Z * scaleZ;
+
+      // Yaw rotation (azimuth in X-Z plane)
+      const cosY = Math.cos(fabricCam.yaw);
+      const sinY = Math.sin(fabricCam.yaw);
+      const xRot = px * cosY - pz * sinY;
+      const zRot = px * sinY + pz * cosY;
+      const yRot = py;
+
+      // Pitch rotation (tilt towards viewer)
+      const cosP = Math.cos(fabricCam.pitch);
+      const sinP = Math.sin(fabricCam.pitch);
+      const yCam = yRot * cosP - zRot * sinP;
+      const zCam = yRot * sinP + zRot * cosP;
+      const xCam = xRot;
+
+      // Perspective transformation
+      const dCam = 680;
+      const perspective = dCam / (dCam + zCam);
+
+      const rect = fabricCanvas.parentElement.getBoundingClientRect();
+      const screenX = rect.width / 2 + xCam * perspective * fabricCam.zoom;
+      const screenY = rect.height / 2 - yCam * perspective * fabricCam.zoom;
+
+      return { x: screenX, y: screenY, z: zCam, p: perspective * fabricCam.zoom };
+    }
+
+    function renderFabric() {
+      if (!fabricCtx || !fabricCanvas) return;
+      const rect = fabricCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      fabricCtx.clearRect(0, 0, w, h);
+
+      const d = (sim.beta * sim.total) / 2;
+      const T = sim.total;
+      const beta = sim.beta;
+      const gamma = TwinMath.gamma(beta);
+      const halfT = T / 2;
+      const tEarth = sim.progress * T;
+      const curDist = TwinMath.position(tEarth, T, beta);
+      const tShip = TwinMath.travelerTime(tEarth, beta);
+
+      // 1. Draw 3D Spacetime Spatial Grid (The Luminous Fabric at T = 0)
+      const gridSpanX = Math.max(6, Math.ceil(d + 2));
+      const zSpan = Math.max(4, Math.ceil(d * 0.7 + 2));
+
+      fabricCtx.lineWidth = 1;
+      // Grid lines parallel to Z (constant X)
+      for (let x = -2; x <= gridSpanX; x += 1) {
+        const p1 = project3D(x, 0, -zSpan);
+        const p2 = project3D(x, 0, zSpan);
+        const isEarthLine = x === 0;
+        const isTurnLine = Math.abs(x - d) < 0.2;
+
+        fabricCtx.strokeStyle = isEarthLine
+          ? "rgba(0, 240, 255, 0.55)"
+          : isTurnLine
+          ? "rgba(245, 158, 11, 0.45)"
+          : "rgba(59, 130, 246, 0.22)";
+
+        fabricCtx.beginPath();
+        fabricCtx.moveTo(p1.x, p1.y);
+        fabricCtx.lineTo(p2.x, p2.y);
+        fabricCtx.stroke();
+
+        // Distance Labels along X-axis at Z = 0
+        if (x >= 0 && x <= d + 1) {
+          const pt = project3D(x, 0, 0);
+          fabricCtx.fillStyle = isEarthLine ? "#00f0ff" : isTurnLine ? "#f59e0b" : "#8b9ebf";
+          fabricCtx.font = "10px monospace";
+          fabricCtx.fillText(`${x} ly`, pt.x + 4, pt.y + 12);
+        }
+      }
+
+      // Grid lines parallel to X (constant Z)
+      for (let z = -zSpan; z <= zSpan; z += 1) {
+        const p1 = project3D(-2, 0, z);
+        const p2 = project3D(gridSpanX, 0, z);
+        fabricCtx.strokeStyle = z === 0 ? "rgba(0, 240, 255, 0.35)" : "rgba(31, 58, 102, 0.35)";
+        fabricCtx.beginPath();
+        fabricCtx.moveTo(p1.x, p1.y);
+        fabricCtx.lineTo(p2.x, p2.y);
+        fabricCtx.stroke();
+      }
+
+      // 2. Upper Spacetime Cap at T = total (Reunion Time Plane)
+      const pCap1 = project3D(0, T, -zSpan * 0.5);
+      const pCap2 = project3D(d, T, -zSpan * 0.5);
+      const pCap3 = project3D(d, T, zSpan * 0.5);
+      const pCap4 = project3D(0, T, zSpan * 0.5);
+
+      fabricCtx.strokeStyle = "rgba(59, 130, 246, 0.15)";
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(pCap1.x, pCap1.y);
+      fabricCtx.lineTo(pCap2.x, pCap2.y);
+      fabricCtx.lineTo(pCap3.x, pCap3.y);
+      fabricCtx.lineTo(pCap4.x, pCap4.y);
+      fabricCtx.closePath();
+      fabricCtx.stroke();
+
+      // 3. Earth Twin Worldline (Vertical Cyan Beam at X = 0, Z = 0)
+      const earthBase = project3D(0, 0, 0);
+      const earthTop = project3D(0, T, 0);
+
+      fabricCtx.strokeStyle = "#00f0ff";
+      fabricCtx.lineWidth = 3;
+      fabricCtx.shadowColor = "#00f0ff";
+      fabricCtx.shadowBlur = 10;
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(earthBase.x, earthBase.y);
+      fabricCtx.lineTo(earthTop.x, earthTop.y);
+      fabricCtx.stroke();
+      fabricCtx.shadowBlur = 0; // reset glow
+
+      // Proper-Time Ticks along Earth Worldline (Every 1 or 2 years)
+      if (fabricCam.showTicks) {
+        const stepT = T <= 15 ? 1 : T <= 40 ? 2 : 5;
+        for (let t = 0; t <= T + 1e-6; t += stepT) {
+          const pt = project3D(0, t, 0);
+          fabricCtx.fillStyle = "#00f0ff";
+          fabricCtx.beginPath();
+          fabricCtx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+          fabricCtx.fill();
+
+          if (T <= 25) {
+            fabricCtx.font = "9px monospace";
+            fabricCtx.fillStyle = "rgba(0, 240, 255, 0.75)";
+            fabricCtx.fillText(`${t}y`, pt.x - 24, pt.y + 3);
+          }
+        }
+      }
+
+      // 4. Traveling Twin Outbound Worldline (Amber / Gold from (0,0) to (d, T/2))
+      const turnPt = project3D(d, halfT, 0);
+      fabricCtx.strokeStyle = "#f59e0b";
+      fabricCtx.lineWidth = 3.5;
+      fabricCtx.shadowColor = "#f59e0b";
+      fabricCtx.shadowBlur = 12;
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(earthBase.x, earthBase.y);
+      fabricCtx.lineTo(turnPt.x, turnPt.y);
+      fabricCtx.stroke();
+
+      // 5. Traveling Twin Return Worldline (Emerald Green from (d, T/2) to (0, T) — Distinct Color)
+      fabricCtx.strokeStyle = "#10b981";
+      fabricCtx.lineWidth = 3.5;
+      fabricCtx.shadowColor = "#10b981";
+      fabricCtx.shadowBlur = 12;
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(turnPt.x, turnPt.y);
+      fabricCtx.lineTo(earthTop.x, earthTop.y);
+      fabricCtx.stroke();
+      fabricCtx.shadowBlur = 0;
+
+      // 6. Proper-Time Ticks along Traveler Worldline
+      // tau ticks occur at tau_k = 1, 2, 3... corresponding to Earth time t_k = tau_k * gamma
+      if (fabricCam.showTicks && beta > 0.05) {
+        const tauHalf = TwinMath.travelerTime(halfT, beta);
+        const stepTau = tauHalf <= 10 ? 1 : 2;
+
+        // Outbound proper time ticks
+        for (let tau = stepTau; tau < tauHalf; tau += stepTau) {
+          const tCoord = tau * gamma;
+          const xCoord = beta * tCoord;
+          const pt = project3D(xCoord, tCoord, 0);
+          fabricCtx.fillStyle = "#f59e0b";
+          fabricCtx.beginPath();
+          fabricCtx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+          fabricCtx.fill();
+        }
+
+        // Return proper time ticks
+        for (let tau = tauHalf + stepTau; tau < TwinMath.travelerTime(T, beta); tau += stepTau) {
+          const dTauFromHalf = tau - tauHalf;
+          const tCoord = halfT + dTauFromHalf * gamma;
+          const xCoord = beta * (T - tCoord);
+          const pt = project3D(xCoord, tCoord, 0);
+          fabricCtx.fillStyle = "#10b981";
+          fabricCtx.beginPath();
+          fabricCtx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+          fabricCtx.fill();
+        }
+      }
+
+      // 7. Active Journey Wavefront & Path Tracing
+      if (sim.progress > 0) {
+        fabricCtx.lineWidth = 5;
+        if (sim.progress <= 0.5) {
+          const currPt = project3D(curDist, tEarth, 0);
+          fabricCtx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          fabricCtx.shadowColor = "#f59e0b";
+          fabricCtx.shadowBlur = 16;
+          fabricCtx.beginPath();
+          fabricCtx.moveTo(earthBase.x, earthBase.y);
+          fabricCtx.lineTo(currPt.x, currPt.y);
+          fabricCtx.stroke();
+        } else {
+          // Outbound completed, tracing return
+          fabricCtx.strokeStyle = "#f59e0b";
+          fabricCtx.beginPath();
+          fabricCtx.moveTo(earthBase.x, earthBase.y);
+          fabricCtx.lineTo(turnPt.x, turnPt.y);
+          fabricCtx.stroke();
+
+          const currPt = project3D(curDist, tEarth, 0);
+          fabricCtx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          fabricCtx.shadowColor = "#10b981";
+          fabricCtx.shadowBlur = 16;
+          fabricCtx.beginPath();
+          fabricCtx.moveTo(turnPt.x, turnPt.y);
+          fabricCtx.lineTo(currPt.x, currPt.y);
+          fabricCtx.stroke();
+        }
+        fabricCtx.shadowBlur = 0;
+      }
+
+      // 8. Event Markers: Departure, Turnaround, Reunion
+      // Departure Event (t=0, x=0)
+      fabricCtx.fillStyle = "#ffffff";
+      fabricCtx.beginPath();
+      fabricCtx.arc(earthBase.x, earthBase.y, 6, 0, Math.PI * 2);
+      fabricCtx.fill();
+      fabricCtx.strokeStyle = "#00f0ff";
+      fabricCtx.lineWidth = 2;
+      fabricCtx.beginPath();
+      fabricCtx.arc(earthBase.x, earthBase.y, 11, 0, Math.PI * 2);
+      fabricCtx.stroke();
+
+      fabricCtx.font = "bold 11px sans-serif";
+      fabricCtx.fillStyle = "#ffffff";
+      fabricCtx.fillText("Departure (0y, 0ly)", earthBase.x + 14, earthBase.y + 4);
+
+      // Turnaround Event (t=T/2, x=d)
+      fabricCtx.fillStyle = "#f59e0b";
+      fabricCtx.beginPath();
+      fabricCtx.arc(turnPt.x, turnPt.y, 7, 0, Math.PI * 2);
+      fabricCtx.fill();
+      fabricCtx.strokeStyle = "#ffffff";
+      fabricCtx.lineWidth = 1.5;
+      fabricCtx.stroke();
+
+      fabricCtx.font = "bold 11px sans-serif";
+      fabricCtx.fillStyle = "#f59e0b";
+      fabricCtx.fillText(`Turnaround (${halfT.toFixed(1)}y, ${d.toFixed(1)}ly)`, turnPt.x + 14, turnPt.y + 4);
+
+      // Reunion Event (t=T, x=0)
+      fabricCtx.fillStyle = "#10b981";
+      fabricCtx.beginPath();
+      fabricCtx.arc(earthTop.x, earthTop.y, 7, 0, Math.PI * 2);
+      fabricCtx.fill();
+      fabricCtx.strokeStyle = "#00f0ff";
+      fabricCtx.lineWidth = 2;
+      fabricCtx.stroke();
+
+      fabricCtx.font = "bold 11px sans-serif";
+      fabricCtx.fillStyle = "#10b981";
+      fabricCtx.fillText(`Reunion (${T.toFixed(1)}y, 0ly)`, earthTop.x + 14, earthTop.y + 4);
+
+      // 9. Traveler Moving Coordinate Simultaneity Slice
+      if (fabricCam.showSimulPlane && beta > 0.05 && sim.progress > 0 && sim.progress < 1) {
+        // Plane passing through current spacecraft position (curDist, tEarth)
+        // In Earth coordinates, line of simultaneity: t - tEarth = slope * (x - curDist)
+        // where slope = beta during outbound, and -beta during return!
+        const slope = sim.progress <= 0.5 ? beta : -beta;
+        const xLeft = 0; // Earth worldline intercept
+        const tAtEarth = tEarth - slope * curDist;
+        const xRight = d + 2;
+        const tAtRight = tEarth + slope * (xRight - curDist);
+
+        const pSimEarth = project3D(xLeft, tAtEarth, 0);
+        const pSimCraft = project3D(curDist, tEarth, 0);
+        const pSimRight = project3D(xRight, tAtRight, 0);
+
+        fabricCtx.strokeStyle = "rgba(16, 185, 129, 0.75)";
+        fabricCtx.lineWidth = 2;
+        fabricCtx.setLineDash([4, 4]);
+        fabricCtx.beginPath();
+        fabricCtx.moveTo(pSimEarth.x, pSimEarth.y);
+        fabricCtx.lineTo(pSimRight.x, pSimRight.y);
+        fabricCtx.stroke();
+        fabricCtx.setLineDash([]);
+
+        // Highlight simultaneity intercept on Earth
+        fabricCtx.fillStyle = "#10b981";
+        fabricCtx.beginPath();
+        fabricCtx.arc(pSimEarth.x, pSimEarth.y, 4, 0, Math.PI * 2);
+        fabricCtx.fill();
+      }
+
+      // 10. Earth Baseline Station Model (At (0, tEarth, 0))
+      const pEarthNow = project3D(0, tEarth, 0);
+      fabricCtx.fillStyle = "#2563eb";
+      fabricCtx.beginPath();
+      fabricCtx.arc(pEarthNow.x, pEarthNow.y, 8, 0, Math.PI * 2);
+      fabricCtx.fill();
+      fabricCtx.strokeStyle = "#00f0ff";
+      fabricCtx.lineWidth = 2;
+      fabricCtx.stroke();
+
+      // 11. Relativistic Spacecraft Model (At (curDist, tEarth, 0))
+      const pShipNow = project3D(curDist, tEarth, 0);
+      const isReturning = sim.progress > 0.5 && beta > 0;
+      const craftHeading = isReturning ? -1 : 1;
+
+      // Draw futuristic craft shuttle
+      fabricCtx.save();
+      fabricCtx.translate(pShipNow.x, pShipNow.y);
+      fabricCtx.scale(craftHeading, 1);
+
+      // Engine Thruster Exhaust
+      fabricCtx.fillStyle = "#f59e0b";
+      fabricCtx.shadowColor = "#f59e0b";
+      fabricCtx.shadowBlur = 10;
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(-16, -3);
+      fabricCtx.lineTo(-26, 0);
+      fabricCtx.lineTo(-16, 3);
+      fabricCtx.closePath();
+      fabricCtx.fill();
+
+      // Hull
+      fabricCtx.fillStyle = "#ffffff";
+      fabricCtx.shadowBlur = 0;
+      fabricCtx.beginPath();
+      fabricCtx.moveTo(14, 0);
+      fabricCtx.lineTo(-12, -7);
+      fabricCtx.lineTo(-6, 0);
+      fabricCtx.lineTo(-12, 7);
+      fabricCtx.closePath();
+      fabricCtx.fill();
+
+      // Core cockpit
+      fabricCtx.fillStyle = isReturning ? "#10b981" : "#f59e0b";
+      fabricCtx.beginPath();
+      fabricCtx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      fabricCtx.fill();
+
+      fabricCtx.restore();
+
+      // Floating Clock Labels above Stations in Spacetime
+      fabricCtx.font = "bold 11px monospace";
+      fabricCtx.fillStyle = "#00f0ff";
+      fabricCtx.fillText(`t=${tEarth.toFixed(2)}y`, pEarthNow.x - 22, pEarthNow.y - 14);
+
+      fabricCtx.fillStyle = isReturning ? "#10b981" : "#f59e0b";
+      fabricCtx.fillText(`tau=${tShip.toFixed(2)}y`, pShipNow.x - 24, pShipNow.y - 16);
+    }
+
+    /* ---------- 8. Synchronized Simulation Engine Updates ---------- */
     function updateSimulationUI() {
       const tEarth = sim.progress * sim.total;
       const tShip = TwinMath.travelerTime(tEarth, sim.beta);
       const diff = tEarth - tShip;
+      const curDist = TwinMath.position(tEarth, sim.total, sim.beta);
 
       // Realtime Clocks
       if (simUI.outEarth) simUI.outEarth.textContent = fmtYears(tEarth);
       if (simUI.outShip) simUI.outShip.textContent = fmtYears(tShip);
       if (simUI.outDiff) simUI.outDiff.textContent = fmtYears(diff);
-      if (simUI.earthClock) simUI.earthClock.textContent = fmtYears(tEarth);
-      if (simUI.shipClock) simUI.shipClock.textContent = fmtYears(tShip);
-
-      // Spacecraft Screen Position
-      const maxDistance = TwinMath.maxDistance(sim.total, sim.beta);
-      const curDist = TwinMath.position(tEarth, sim.total, sim.beta);
-      const frac = maxDistance > 0 ? curDist / maxDistance : 0;
-      const betaFactor = sim.beta > 0 ? sim.beta / TwinMath.MAX_BETA : 0;
-      const shipX = TRACK_ORIGIN + frac * betaFactor * TRACK_SPAN;
-
-      if (simUI.shipGroup) {
-        simUI.shipGroup.setAttribute("transform", `translate(${shipX.toFixed(1)} 120)`);
-      }
-
-      // Spacecraft Direction Flip
-      const isReturning = sim.progress > 0.5 && sim.beta > 0;
-      if (simUI.shipFlip) {
-        simUI.shipFlip.setAttribute("transform", isReturning ? "scale(-1 1)" : "");
-      }
-
-      // Turnaround Beacon Marker on Track
-      const beaconX = TRACK_ORIGIN + betaFactor * TRACK_SPAN;
-      if (simUI.turnaroundMarker) {
-        simUI.turnaroundMarker.setAttribute("transform", `translate(${beaconX.toFixed(1)} 120)`);
-      }
-      if (simUI.turnDistanceLabel) {
-        simUI.turnDistanceLabel.textContent = `Max Turnaround: ${maxDistance.toFixed(2)} ly`;
-      }
 
       // Phase Indicators
       const p = sim.progress;
@@ -401,7 +881,20 @@ if (typeof document !== "undefined") {
       setPhase(simUI.phaseReturn, p > 0.52 && p < 1);
       setPhase(simUI.phaseReunion, p >= 1);
 
-      // Sync Spacetime Diagram Markers
+      // Fabric HUD Badges
+      if (simUI.hudCoords) {
+        simUI.hudCoords.textContent = `x = ${curDist.toFixed(2)} ly, t = ${tEarth.toFixed(2)} y`;
+      }
+      if (simUI.hudStageName) {
+        if (p === 0) simUI.hudStageName.textContent = `Departure (t = 0.00 y)`;
+        else if (p < 0.48) simUI.hudStageName.textContent = `Outbound Flight (v = +${sim.beta.toFixed(2)}c)`;
+        else if (p <= 0.52) simUI.hudStageName.textContent = `Turnaround Event (Inertial Frame Shift)`;
+        else if (p < 1) simUI.hudStageName.textContent = `Return Flight (v = -${sim.beta.toFixed(2)}c)`;
+        else simUI.hudStageName.textContent = `Reunion Event (Local Comparison)`;
+      }
+
+      // Render the central 3D Spacetime Fabric & 2D Spacetime Diagram
+      renderFabric();
       updateDiagramMarkers();
     }
 
@@ -410,21 +903,28 @@ if (typeof document !== "undefined") {
       const fullDiff = sim.total - fullTraveler;
       const gammaVal = TwinMath.gamma(sim.beta);
       const maxDist = TwinMath.maxDistance(sim.total, sim.beta);
+      const turnEv = TwinMath.turnaroundEvent(sim.total, sim.beta);
+      const reunionEv = TwinMath.reunionEvent(sim.total);
 
       if (simUI.betaBadge) simUI.betaBadge.textContent = `\u03B2 = ${sim.beta.toFixed(2)}`;
+      if (simUI.distBadge) simUI.distBadge.textContent = `d = ${maxDist.toFixed(2)} ly`;
       if (simUI.timeBadge) simUI.timeBadge.textContent = `T = ${sim.total.toFixed(1)} yrs`;
+
       if (simUI.betaHint) {
         const kms = Math.round(sim.beta * 299792.458);
         simUI.betaHint.textContent = `v = ${sim.beta.toFixed(2)}c (${kms.toLocaleString()} km/s)`;
       }
+
       if (simUI.outGamma) simUI.outGamma.textContent = Number.isFinite(gammaVal) ? gammaVal.toFixed(3) : "\u221E";
       if (simUI.outDist) simUI.outDist.textContent = `${maxDist.toFixed(2)} light-years`;
+      if (simUI.outTurnEvent) simUI.outTurnEvent.textContent = `(${turnEv.t.toFixed(1)} y, ${turnEv.x.toFixed(1)} ly)`;
+      if (simUI.outReunionEvent) simUI.outReunionEvent.textContent = `(${reunionEv.t.toFixed(1)} y, ${reunionEv.x.toFixed(1)} ly)`;
 
       if (simUI.outFinal) {
         if (sim.progress >= 1) {
-          simUI.outFinal.textContent = `Reunion complete: Earth ${sim.total.toFixed(2)} y, Traveler ${fullTraveler.toFixed(2)} y (\u0394t = ${fullDiff.toFixed(2)} y)`;
+          simUI.outFinal.textContent = `Reunion Complete: Earth ${sim.total.toFixed(2)} y, Traveler ${fullTraveler.toFixed(2)} y (\u0394t = ${fullDiff.toFixed(2)} y)`;
         } else {
-          simUI.outFinal.textContent = `Projected: Earth ${sim.total.toFixed(2)} y, Traveler ${fullTraveler.toFixed(2)} y (\u0394t = ${fullDiff.toFixed(2)} y)`;
+          simUI.outFinal.textContent = `Projected Outcome: Earth ${sim.total.toFixed(2)} y, Traveler ${fullTraveler.toFixed(2)} y (\u0394t = ${fullDiff.toFixed(2)} y)`;
         }
       }
     }
@@ -441,7 +941,7 @@ if (typeof document !== "undefined") {
 
     function showSimError(msg, inputEl) {
       if (simUI.simError) simUI.simError.textContent = msg || "";
-      [simUI.betaNum, simUI.timeNum].forEach((inp) => inp && inp.classList.remove("invalid"));
+      [simUI.betaNum, simUI.distNum, simUI.timeNum].forEach((inp) => inp && inp.classList.remove("invalid"));
       if (msg && inputEl) inputEl.classList.add("invalid");
     }
 
@@ -455,6 +955,26 @@ if (typeof document !== "undefined") {
       sim.beta = val;
       if (simUI.betaRange) simUI.betaRange.value = val;
       if (simUI.betaNum && document.activeElement !== simUI.betaNum) simUI.betaNum.value = val;
+
+      // Update distance slider to reflect new beta
+      const d = TwinMath.maxDistance(sim.total, sim.beta);
+      if (simUI.distRange) simUI.distRange.value = d;
+      if (simUI.distNum && document.activeElement !== simUI.distNum) simUI.distNum.value = d.toFixed(2);
+
+      updatePresetButtons();
+      applySimulationParameters();
+    }
+
+    function setDistance(dist) {
+      if (sim.beta > 0) {
+        sim.total = TwinMath.totalTimeFromDistance(dist, sim.beta);
+        if (simUI.timeRange) simUI.timeRange.value = sim.total;
+        if (simUI.timeNum && document.activeElement !== simUI.timeNum) simUI.timeNum.value = sim.total.toFixed(1);
+      }
+      if (simUI.distRange) simUI.distRange.value = dist;
+      if (simUI.distNum && document.activeElement !== simUI.distNum) simUI.distNum.value = dist;
+
+      updatePresetButtons();
       applySimulationParameters();
     }
 
@@ -462,19 +982,56 @@ if (typeof document !== "undefined") {
       sim.total = val;
       if (simUI.timeRange) simUI.timeRange.value = val;
       if (simUI.timeNum && document.activeElement !== simUI.timeNum) simUI.timeNum.value = val;
+
+      const d = TwinMath.maxDistance(sim.total, sim.beta);
+      if (simUI.distRange) simUI.distRange.value = d;
+      if (simUI.distNum && document.activeElement !== simUI.distNum) simUI.distNum.value = d.toFixed(2);
+
+      updatePresetButtons();
       applySimulationParameters();
     }
 
-    // Input Event Bindings
+    function setPreset(beta, dist) {
+      showSimError("");
+      sim.beta = beta;
+      sim.total = TwinMath.totalTimeFromDistance(dist, beta);
+
+      if (simUI.betaRange) simUI.betaRange.value = beta;
+      if (simUI.betaNum) simUI.betaNum.value = beta;
+      if (simUI.distRange) simUI.distRange.value = dist;
+      if (simUI.distNum) simUI.distNum.value = dist;
+      if (simUI.timeRange) simUI.timeRange.value = sim.total;
+      if (simUI.timeNum) simUI.timeNum.value = sim.total;
+
+      updatePresetButtons();
+      applySimulationParameters();
+    }
+
+    function updatePresetButtons() {
+      const presets = [
+        { btn: simUI.preset1Btn, b: 0.40, d: 4.0 },
+        { btn: simUI.preset2Btn, b: 0.60, d: 3.0 },
+        { btn: simUI.preset3Btn, b: 0.80, d: 4.0 },
+        { btn: simUI.preset4Btn, b: 0.99, d: 4.95 }
+      ];
+      const curD = TwinMath.maxDistance(sim.total, sim.beta);
+      presets.forEach(({ btn, b, d }) => {
+        if (!btn) return;
+        const isActive = Math.abs(sim.beta - b) < 0.015 && Math.abs(curD - d) < 0.15;
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    // Input Listeners
     if (simUI.betaRange) {
-      simUI.betaRange.addEventListener("input", function () {
+      simUI.betaRange.addEventListener("input", () => {
         showSimError("");
         setBeta(Number(simUI.betaRange.value));
       });
     }
 
     if (simUI.betaNum) {
-      simUI.betaNum.addEventListener("input", function () {
+      simUI.betaNum.addEventListener("input", () => {
         const res = TwinMath.validateBeta(simUI.betaNum.value);
         if (res.ok) {
           showSimError("");
@@ -483,7 +1040,7 @@ if (typeof document !== "undefined") {
           showSimError(res.message, simUI.betaNum);
         }
       });
-      simUI.betaNum.addEventListener("change", function () {
+      simUI.betaNum.addEventListener("change", () => {
         const res = TwinMath.validateBeta(simUI.betaNum.value);
         if (!res.ok) {
           simUI.betaNum.value = sim.beta;
@@ -492,15 +1049,41 @@ if (typeof document !== "undefined") {
       });
     }
 
+    if (simUI.distRange) {
+      simUI.distRange.addEventListener("input", () => {
+        showSimError("");
+        setDistance(Number(simUI.distRange.value));
+      });
+    }
+
+    if (simUI.distNum) {
+      simUI.distNum.addEventListener("input", () => {
+        const res = TwinMath.validateDistance(simUI.distNum.value);
+        if (res.ok) {
+          showSimError("");
+          setDistance(res.value);
+        } else {
+          showSimError(res.message, simUI.distNum);
+        }
+      });
+      simUI.distNum.addEventListener("change", () => {
+        const res = TwinMath.validateDistance(simUI.distNum.value);
+        if (!res.ok) {
+          simUI.distNum.value = TwinMath.maxDistance(sim.total, sim.beta).toFixed(2);
+          showSimError("");
+        }
+      });
+    }
+
     if (simUI.timeRange) {
-      simUI.timeRange.addEventListener("input", function () {
+      simUI.timeRange.addEventListener("input", () => {
         showSimError("");
         setTotalTime(Number(simUI.timeRange.value));
       });
     }
 
     if (simUI.timeNum) {
-      simUI.timeNum.addEventListener("input", function () {
+      simUI.timeNum.addEventListener("input", () => {
         const res = TwinMath.validateTime(simUI.timeNum.value);
         if (res.ok) {
           showSimError("");
@@ -509,7 +1092,7 @@ if (typeof document !== "undefined") {
           showSimError(res.message, simUI.timeNum);
         }
       });
-      simUI.timeNum.addEventListener("change", function () {
+      simUI.timeNum.addEventListener("change", () => {
         const res = TwinMath.validateTime(simUI.timeNum.value);
         if (!res.ok) {
           simUI.timeNum.value = sim.total;
@@ -518,17 +1101,23 @@ if (typeof document !== "undefined") {
       });
     }
 
+    // Presets Click Bindings
+    if (simUI.preset1Btn) simUI.preset1Btn.addEventListener("click", () => setPreset(0.40, 4.0));
+    if (simUI.preset2Btn) simUI.preset2Btn.addEventListener("click", () => setPreset(0.60, 3.0));
+    if (simUI.preset3Btn) simUI.preset3Btn.addEventListener("click", () => setPreset(0.80, 4.0));
+    if (simUI.preset4Btn) simUI.preset4Btn.addEventListener("click", () => setPreset(0.99, 4.95));
+
     if (simUI.speedSelect) {
-      simUI.speedSelect.addEventListener("change", function () {
+      simUI.speedSelect.addEventListener("change", () => {
         const val = Number(simUI.speedSelect.value);
         sim.speed = Number.isFinite(val) && val > 0 ? val : 1.0;
       });
     }
 
-    // Animation Loop
+    // Single rAF Simulation Animation Loop
     function simFrame(timestamp) {
       if (!sim.playing) return;
-      const dt = Math.min((timestamp - sim.lastTimestamp) / 1000, 0.1); // Cap delta on lag
+      const dt = Math.min((timestamp - sim.lastTimestamp) / 1000, 0.1);
       sim.lastTimestamp = timestamp;
 
       sim.progress = Math.min(1, sim.progress + (dt * sim.speed) / BASE_SIM_SECONDS);
@@ -544,9 +1133,9 @@ if (typeof document !== "undefined") {
     }
 
     if (simUI.playBtn) {
-      simUI.playBtn.addEventListener("click", function () {
+      simUI.playBtn.addEventListener("click", () => {
         if (sim.playing) return;
-        if (sim.progress >= 1) sim.progress = 0; // Restart from departure if at end
+        if (sim.progress >= 1) sim.progress = 0;
         sim.playing = true;
         sim.lastTimestamp = performance.now();
         setSimulationButtons();
@@ -555,14 +1144,14 @@ if (typeof document !== "undefined") {
     }
 
     if (simUI.pauseBtn) {
-      simUI.pauseBtn.addEventListener("click", function () {
+      simUI.pauseBtn.addEventListener("click", () => {
         sim.playing = false;
         setSimulationButtons();
       });
     }
 
     if (simUI.resetBtn) {
-      simUI.resetBtn.addEventListener("click", function () {
+      simUI.resetBtn.addEventListener("click", () => {
         sim.playing = false;
         sim.progress = 0;
         showSimError("");
@@ -572,7 +1161,17 @@ if (typeof document !== "undefined") {
       });
     }
 
-    /* ---------- 7. Minkowski Spacetime Diagram (Part 10) ---------- */
+    if (simUI.replayBtn) {
+      simUI.replayBtn.addEventListener("click", () => {
+        sim.progress = 0;
+        sim.playing = true;
+        sim.lastTimestamp = performance.now();
+        setSimulationButtons();
+        requestAnimationFrame(simFrame);
+      });
+    }
+
+    /* ---------- 9. Minkowski Spacetime 2D Diagram (Section 4) ---------- */
     const DIAGRAM_CONFIG = { left: 90, top: 40, size: 400 };
 
     function calculateStep(range, targetTicks) {
@@ -594,7 +1193,7 @@ if (typeof document !== "undefined") {
     let showSimultaneity = true;
     const toggleSimul = $("toggleSimultaneity");
     if (toggleSimul) {
-      toggleSimul.addEventListener("change", function () {
+      toggleSimul.addEventListener("change", () => {
         showSimultaneity = toggleSimul.checked;
         renderSpacetimeDiagram();
       });
@@ -645,32 +1244,28 @@ if (typeof document !== "undefined") {
       // Earth Twin Worldline (Vertical Cyan Line at x = 0)
       html += `<line x1="${toDiagramX(0, T)}" y1="${toDiagramY(0, T)}" x2="${toDiagramX(0, T)}" y2="${toDiagramY(T, T)}" stroke="#00f0ff" stroke-width="3.5"/>`;
 
-      // Traveler Worldline (Outbound to Turnaround, Return to Reunion)
-      html += `<polyline points="${toDiagramX(0, T)},${toDiagramY(0, T)} ${toDiagramX(xTurn, T)},${toDiagramY(halfT, T)} ${toDiagramX(0, T)},${toDiagramY(T, T)}" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>`;
+      // Traveler Worldline (Outbound: Amber, Return: Emerald Green)
+      html += `<line x1="${toDiagramX(0, T)}" y1="${toDiagramY(0, T)}" x2="${toDiagramX(xTurn, T)}" y2="${toDiagramY(halfT, T)}" stroke="#f59e0b" stroke-width="3.5"/>`;
+      html += `<line x1="${toDiagramX(xTurn, T)}" y1="${toDiagramY(halfT, T)}" x2="${toDiagramX(0, T)}" y2="${toDiagramY(T, T)}" stroke="#10b981" stroke-width="3.5"/>`;
 
-      // Traveler Moving Coordinate Lines of Simultaneity (Slope = +beta outbound, -beta return)
+      // Traveler Moving Coordinate Lines of Simultaneity
       if (showSimultaneity && beta > 0.05) {
         const numLines = 4;
         for (let i = 1; i <= numLines; i++) {
-          // Outbound simultaneity lines: t - t0 = beta * (x - x0) => t = t0 + beta * (x - x0)
           const tOut = (halfT / (numLines + 1)) * i;
           const xOut = beta * tOut;
           const yOut = toDiagramY(tOut, T);
           const xOutPx = toDiagramX(xOut, T);
-
-          // Line from Earth axis (x = 0) to beyond craft
-          const tAtEarth = tOut - beta * xOut; // t0 * (1 - beta^2)
+          const tAtEarth = tOut - beta * xOut;
           const yAtEarth = toDiagramY(tAtEarth, T);
           const xAtEarthPx = toDiagramX(0, T);
 
           html += `<line x1="${xAtEarthPx}" y1="${yAtEarth}" x2="${xOutPx + 30}" y2="${yOut - 30 * beta}" stroke="#10b981" stroke-width="1" stroke-dasharray="3 4" opacity="0.7"/>`;
 
-          // Return simultaneity lines: slope = -beta
           const tRet = halfT + (halfT / (numLines + 1)) * i;
           const xRet = beta * (T - tRet);
           const yRet = toDiagramY(tRet, T);
           const xRetPx = toDiagramX(xRet, T);
-
           const tAtEarthRet = tRet + beta * xRet;
           const yAtEarthRet = toDiagramY(tAtEarthRet, T);
 
@@ -679,20 +1274,17 @@ if (typeof document !== "undefined") {
       }
 
       // Event Markers: Departure, Turnaround, Reunion
-      // Departure (0, 0)
       html += `<circle cx="${toDiagramX(0, T)}" cy="${toDiagramY(0, T)}" r="5.5" fill="#ffffff" stroke="#00f0ff" stroke-width="2"/>`;
       html += `<text x="${toDiagramX(0, T) + 12}" y="${toDiagramY(0, T) - 6}" font-size="12" fill="#ffffff" font-weight="600">Departure (0, 0)</text>`;
 
-      // Reunion (0, T)
       html += `<circle cx="${toDiagramX(0, T)}" cy="${toDiagramY(T, T)}" r="5.5" fill="#ffffff" stroke="#10b981" stroke-width="2"/>`;
       html += `<text x="${toDiagramX(0, T) + 12}" y="${toDiagramY(T, T) + 16}" font-size="12" fill="#ffffff" font-weight="600">Reunion (0, T)</text>`;
 
-      // Turnaround (xTurn, halfT)
       html += `<circle cx="${toDiagramX(xTurn, T)}" cy="${toDiagramY(halfT, T)}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>`;
       const labelRight = xTurn < halfT * 0.45;
       html += `<text x="${toDiagramX(xTurn, T) + (labelRight ? 14 : -14)}" y="${toDiagramY(halfT, T) + 4}" text-anchor="${labelRight ? "start" : "end"}" font-size="12" fill="#f59e0b" font-weight="600">Turnaround (${xTurn.toFixed(1)} ly, ${halfT.toFixed(1)} y)</text>`;
 
-      // Dynamic Live Markers (Synchronized with simulation)
+      // Synchronized Live Simulation Markers
       html += `<line id="dSimulNow" x1="${DIAGRAM_CONFIG.left}" y1="${bottomY}" x2="${rightX}" y2="${bottomY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.8"/>`;
       html += `<circle id="dMarkerEarth" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6.5" fill="#00f0ff" stroke="#030712" stroke-width="2"/>`;
       html += `<circle id="dMarkerShip" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6.5" fill="#f59e0b" stroke="#030712" stroke-width="2"/>`;
@@ -717,9 +1309,10 @@ if (typeof document !== "undefined") {
       dEarth.setAttribute("cy", y);
       dShip.setAttribute("cx", x);
       dShip.setAttribute("cy", y);
+      dShip.setAttribute("fill", sim.progress <= 0.5 ? "#f59e0b" : "#10b981");
     }
 
-    /* ---------- 8. Ten-Stage Project Roadmap (Part 11) ---------- */
+    /* ---------- 10. Ten-Stage Project Roadmap (Preserved) ---------- */
     const ROADMAP_STATUSES = ["Not Started", "In Progress", "Completed"];
     const ROADMAP_STAGES = [
       { title: "Understand the Twin Paradox", desc: "Master the relativistic principles, inertial reference frames, and explain why the traveling twin returns younger." },
@@ -734,7 +1327,6 @@ if (typeof document !== "undefined") {
       { title: "Prepare the final demonstration", desc: "Author comprehensive laboratory report, finalize visual presentation slides, and rehearse academic defense." }
     ];
 
-    // Load saved statuses while preserving existing user data
     let roadmapStatuses = (function loadRoadmapData() {
       const saved = store.get(KEYS.roadmap, []);
       return ROADMAP_STAGES.map((_, i) =>
@@ -779,7 +1371,7 @@ if (typeof document !== "undefined") {
           select.appendChild(opt);
         });
 
-        select.addEventListener("change", function () {
+        select.addEventListener("change", () => {
           roadmapStatuses[i] = select.value;
           li.dataset.status = select.value;
           store.set(KEYS.roadmap, roadmapStatuses);
@@ -815,7 +1407,7 @@ if (typeof document !== "undefined") {
 
     const resetRoadmapBtn = $("resetRoadmap");
     if (resetRoadmapBtn) {
-      resetRoadmapBtn.addEventListener("click", function () {
+      resetRoadmapBtn.addEventListener("click", () => {
         if (window.confirm("Reset all 10 roadmap stages to 'Not Started'?")) {
           roadmapStatuses = ROADMAP_STAGES.map(() => ROADMAP_STATUSES[0]);
           store.set(KEYS.roadmap, roadmapStatuses);
@@ -826,7 +1418,7 @@ if (typeof document !== "undefined") {
 
     renderRoadmap();
 
-    /* ---------- 9. Engineering Notes Journal (Part 12) ---------- */
+    /* ---------- 11. Engineering Notes Journal (Preserved) ---------- */
     const NOTE_CATEGORIES = [
       { key: "ideas", label: "Project Ideas & Theoretical Concepts", hint: "Core conceptual insights, physical analogies, and research goals..." },
       { key: "components", label: "Required Hardware & Electronics", hint: "Motors, rollers, fabric weave, microcontrollers, wiring, frame materials..." },
@@ -836,7 +1428,6 @@ if (typeof document !== "undefined") {
       { key: "next", label: "Next Action Items & Presentation Prep", hint: "Upcoming testing sessions, slide drafts, presentation rehearsal milestones..." }
     ];
 
-    // Load saved notes while preserving existing user data
     let userNotes = (function loadNotesData() {
       const saved = store.get(KEYS.notes, {});
       const result = {};
@@ -878,7 +1469,7 @@ if (typeof document !== "undefined") {
         textarea.placeholder = cat.hint;
         textarea.value = userNotes[cat.key];
 
-        textarea.addEventListener("input", function () {
+        textarea.addEventListener("input", () => {
           userNotes[cat.key] = textarea.value;
           if (noteStatusEl) noteStatusEl.textContent = "Saving changes...";
           clearTimeout(noteDebounceTimer);
@@ -893,7 +1484,7 @@ if (typeof document !== "undefined") {
         if (noteStatusEl) noteStatusEl.textContent = "Loaded your existing saved notes.";
       }
 
-      window.addEventListener("beforeunload", function () {
+      window.addEventListener("beforeunload", () => {
         if (noteDebounceTimer) {
           clearTimeout(noteDebounceTimer);
           store.set(KEYS.notes, userNotes);
@@ -901,7 +1492,6 @@ if (typeof document !== "undefined") {
       });
     })();
 
-    // Modal Confirmation for Clearing Notes
     const clearNotesBtn = $("clearNotes");
     const clearModal = $("clearModal");
     const cancelClearBtn = $("cancelClearModal");
@@ -927,7 +1517,9 @@ if (typeof document !== "undefined") {
       });
     }
 
-    /* ---------- 10. Initialization ---------- */
+    /* ---------- 12. Startup Initialization ---------- */
+    resizeFabricCanvas();
+    updatePresetButtons();
     applySimulationParameters();
     setSimulationButtons();
   });

@@ -217,6 +217,7 @@
         <div class="panel control-panel">
           <h3>Simulation Controls</h3>
 
+          <!-- Velocity Slider -->
           <div class="field">
             <div class="field-header">
               <label for="betaRange">Velocity Ratio (&beta; = v/c)</label>
@@ -229,6 +230,20 @@
             <span class="field-hint" id="betaHint">v = 0.60c (179,875 km/s)</span>
           </div>
 
+          <!-- Turnaround Distance Slider -->
+          <div class="field">
+            <div class="field-header">
+              <label for="distRange">Turnaround Distance d (Light-Years)</label>
+              <span class="field-badge" id="distBadge">d = 3.00 ly</span>
+            </div>
+            <div class="input-pair">
+              <input type="range" id="distRange" min="0.5" max="30" step="0.1" value="3.0" aria-label="Turnaround distance range">
+              <input type="number" id="distNum" min="0.5" max="30" step="0.1" value="3.0" inputmode="decimal" aria-label="Turnaround distance number">
+            </div>
+            <span class="field-hint">Maximum Earth-frame spatial distance before turnaround.</span>
+          </div>
+
+          <!-- Earth Round-Trip Time Slider -->
           <div class="field">
             <div class="field-header">
               <label for="timeRange">Earth Round-Trip Time T (Years)</label>
@@ -238,25 +253,50 @@
               <input type="range" id="timeRange" min="1" max="100" step="1" value="10" aria-label="Earth round trip time range">
               <input type="number" id="timeNum" min="1" max="100" step="0.5" value="10" inputmode="decimal" aria-label="Earth round trip time number">
             </div>
-            <span class="field-hint">Total duration recorded by Earth twin's calendar.</span>
+            <span class="field-hint">Total coordinate time measured by stationary Earth clock.</span>
           </div>
 
+          <!-- Scenario Presets -->
+          <div class="field">
+            <label style="margin-bottom: 0.35rem; display: block; font-size: 0.88rem;">Scientific Scenario Presets</label>
+            <div class="scenario-presets">
+              <button type="button" class="preset-btn" id="preset1Btn" title="Set beta=0.40, distance=4.0ly (Earth=20y, Traveler=18.33y)">
+                <strong>Spec Benchmark</strong>
+                &beta;=0.40, d=4.0 ly (T=20y)
+              </button>
+              <button type="button" class="preset-btn active" id="preset2Btn" title="Set beta=0.60, distance=3.0ly (Earth=10y, Traveler=8.0y)">
+                <strong>Classic Text</strong>
+                &beta;=0.60, d=3.0 ly (T=10y)
+              </button>
+              <button type="button" class="preset-btn" id="preset3Btn" title="Set beta=0.80, distance=4.0ly (Earth=10y, Traveler=6.0y)">
+                <strong>High Relativistic</strong>
+                &beta;=0.80, d=4.0 ly (T=10y)
+              </button>
+              <button type="button" class="preset-btn" id="preset4Btn" title="Set beta=0.99, distance=4.95ly (Earth=10y, Traveler=1.41y)">
+                <strong>Ultra-Relativistic</strong>
+                &beta;=0.99, d=4.95 ly (T=10y)
+              </button>
+            </div>
+          </div>
+
+          <!-- Animation Speed Multiplier -->
           <div class="field">
             <div class="field-header">
               <label for="speedSelect">Animation Speed Multiplier</label>
             </div>
             <select id="speedSelect" aria-label="Animation speed selector">
-              <option value="0.5">0.5&times; (Slow / Precise)</option>
+              <option value="0.5">0.5&times; (Slow / High Precision)</option>
               <option value="1" selected>1.0&times; (Normal Speed)</option>
               <option value="2">2.0&times; (Fast Preview)</option>
             </select>
-            <span class="field-hint">Visual pacing only; has zero effect on the physics.</span>
+            <span class="field-hint">Pacing multiplier only; strictly independent of physics.</span>
           </div>
 
           <div class="sim-buttons">
             <button type="button" class="btn primary" id="playBtn">Play</button>
             <button type="button" class="btn secondary" id="pauseBtn" disabled>Pause</button>
             <button type="button" class="btn ghost" id="resetBtn">Reset</button>
+            <button type="button" class="btn secondary" id="replayBtn" title="Restart and play complete journey">Replay</button>
           </div>
 
           <p class="error-banner" id="simError" role="alert"></p>
@@ -273,56 +313,37 @@
             <div class="phase-step" id="phaseReunion"><span class="phase-dot"></span> Reunion</div>
           </div>
 
-          <!-- Dynamic SVG Simulation Track -->
-          <div class="stage-viewport">
-            <svg id="sceneSvg" viewBox="0 0 840 240" role="img" aria-label="Interactive track showing Earth twin and traveling spacecraft with real-time clock readouts">
-              <defs>
-                <radialGradient id="earthGradSim" cx="35%" cy="30%" r="75%">
-                  <stop offset="0%" stop-color="#80d8ff"/>
-                  <stop offset="50%" stop-color="#2563eb"/>
-                  <stop offset="100%" stop-color="#091e42"/>
-                </radialGradient>
-                <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"/>
-                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
+          <!-- 3D Spacetime Fabric Canvas Viewport -->
+          <div class="fabric-viewport" id="fabricViewport">
+            <!-- Top HUD Overlay -->
+            <div class="fabric-hud-top">
+              <div class="hud-pill">
+                <span>&bull;</span> <span>Coordinates:</span> <strong id="hudCoords">x = 0.00 ly, t = 0.00 y</strong>
+              </div>
+              <div class="hud-controls-group">
+                <button type="button" class="hud-btn" id="resetCamBtn" title="Reset 3D camera angle">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  Reset View
+                </button>
+                <button type="button" class="hud-btn active" id="toggleTicksBtn" title="Toggle proper-time markers along worldlines">
+                  Proper Ticks
+                </button>
+                <button type="button" class="hud-btn active" id="toggleSimulPlaneBtn" title="Toggle traveler simultaneity frame slice">
+                  Simultaneity Slice
+                </button>
+              </div>
+            </div>
 
-              <!-- Spacecraft Track Guideline -->
-              <line x1="120" y1="120" x2="800" y2="120" stroke="#1f3a66" stroke-width="2" stroke-dasharray="4 8"/>
-              <!-- Turnaround Target Line -->
-              <g id="turnaroundMarker" transform="translate(560 120)">
-                <line x1="0" y1="-50" x2="0" y2="50" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.6"/>
-                <circle cx="0" cy="0" r="14" fill="url(#beaconGlow)"/>
-                <circle cx="0" cy="0" r="4" fill="#f59e0b"/>
-                <text x="0" y="70" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="600" id="turnDistanceLabel">Max Turnaround: 3.00 ly</text>
-              </g>
+            <!-- Interactive 3D Spacetime Fabric Canvas -->
+            <canvas id="fabricCanvas" aria-label="Interactive 3D animated spacetime fabric grid visualizing Earth worldline, traveler worldline, and proper time dilation"></canvas>
 
-              <!-- Earth Base -->
-              <circle cx="70" cy="120" r="42" fill="url(#earthGradSim)"/>
-              <path d="M50 105 c8 -6 18 -4 22 2 s -2 12 -8 14 s -10 6 -14 2 s -4 -12 0 -18 z" fill="#10b981" fill-opacity="0.7"/>
-              <path d="M78 130 c6 -3 15 -1 17 5 s -3 13 -9 13 s -11 -4 -11 -9 s 0 -6 3 -9 z" fill="#10b981" fill-opacity="0.7"/>
-
-              <!-- Earth Twin Avatar & Clock -->
-              <g transform="translate(70 52)">
-                <circle cx="0" cy="-8" r="8" fill="#00f0ff"/>
-                <path d="M-7 3 c0 -4 3 -7 7 -7 s7 3 7 7 v9 h-14 z" fill="#00f0ff"/>
-              </g>
-              <text x="70" y="28" text-anchor="middle" class="svg-label" font-size="13" font-weight="700" fill="#00f0ff">Earth Twin (Stayed)</text>
-              <text x="70" y="195" text-anchor="middle" class="svg-clock" font-size="15" font-weight="700" fill="#00f0ff" id="earthClock">0.00 yrs</text>
-
-              <!-- Traveling Twin Spacecraft & Clock -->
-              <g id="shipGroup" transform="translate(140 120)">
-                <g id="shipFlip">
-                  <polygon points="-28,-5 -44,0 -28,5 -24,0" fill="#f59e0b"/>
-                  <polygon points="22,0 -20,-11 -12,0 -20,11" fill="#f0f6fc"/>
-                  <polygon points="14,0 -14,-6 -8,0 -14,6" fill="#f59e0b"/>
-                  <circle cx="0" cy="0" r="3" fill="#030712"/>
-                </g>
-                <text x="0" y="-34" text-anchor="middle" class="svg-label" font-size="13" font-weight="700" fill="#f59e0b">Traveler Twin</text>
-                <text x="0" y="52" text-anchor="middle" class="svg-clock" font-size="15" font-weight="700" fill="#f59e0b" id="shipClock">0.00 yrs</text>
-              </g>
-            </svg>
+            <!-- Bottom HUD Overlay -->
+            <div class="fabric-hud-bottom">
+              <div class="hud-pill" id="hudStagePill">
+                <span>Phase:</span> <strong id="hudStageName">Departure (t = 0.00 y)</strong>
+              </div>
+              <span style="font-size: 0.76rem; color: var(--text-dim); pointer-events: none;">Drag canvas to rotate 3D view &bull; Scroll to zoom</span>
+            </div>
           </div>
 
           <!-- Real-Time Clocks & Readouts -->
@@ -348,11 +369,19 @@
               <dd id="outGamma">1.250</dd>
             </div>
             <div class="metric-item">
-              <dt>Turnaround Distance</dt>
+              <dt>Turnaround Distance (d)</dt>
               <dd id="outDist">3.00 light-years</dd>
             </div>
             <div class="metric-item">
-              <dt>Reunion Status</dt>
+              <dt>Turnaround Event (t, x)</dt>
+              <dd id="outTurnEvent">(5.0 y, 3.0 ly)</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Reunion Event (t, x)</dt>
+              <dd id="outReunionEvent">(10.0 y, 0.0 ly)</dd>
+            </div>
+            <div class="metric-item" style="grid-column: 1 / -1;">
+              <dt>Journey Physics Result</dt>
               <dd id="outFinal">Ready for departure</dd>
             </div>
           </dl>
