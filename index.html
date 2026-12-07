@@ -159,7 +159,7 @@
             </div>
             <div class="tab-title">Departure & Outbound Travel</div>
             <p class="tab-desc">
-              The twins begin at rest together on Earth. The traveler accelerates briefly, then cruises away at a constant fraction of light speed (&beta; = v/c).
+              Both twins start together at Earth with synchronized clocks. In this idealized model, the traveler moves away at a constant fraction of light speed (&beta; = v/c).
             </p>
           </div>
 
@@ -170,7 +170,7 @@
             </div>
             <div class="tab-title">The Turnaround Event</div>
             <p class="tab-desc">
-              The crucial pivot. To return, the traveling twin must switch reference frames. This frame shift swivels their plane of simultaneity.
+              At the midpoint, the traveler instantaneously reverses direction and switches inertial reference frames. This frame change swivels their plane of simultaneity.
             </p>
           </div>
 
@@ -217,6 +217,23 @@
         <div class="panel control-panel">
           <h3>Simulation Controls</h3>
 
+          <!-- Input Mode Selector (Phase 3) -->
+          <div class="field">
+            <div class="field-header">
+              <label>Input Parameter Mode</label>
+              <span class="field-badge" id="modeBadge">T = 2D / &beta;</span>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Simulation input mode">
+              <button type="button" class="mode-btn active" id="modeDistBtn" data-mode="speed-distance" aria-pressed="true">
+                Speed + Distance
+              </button>
+              <button type="button" class="mode-btn" id="modeTimeBtn" data-mode="speed-time" aria-pressed="false">
+                Speed + Earth Time
+              </button>
+            </div>
+            <span class="field-hint" id="modeHint">Choose &beta; and D; Earth-frame time T is calculated automatically.</span>
+          </div>
+
           <!-- Velocity Slider -->
           <div class="field">
             <div class="field-header">
@@ -231,30 +248,32 @@
           </div>
 
           <!-- Turnaround Distance Slider -->
-          <div class="field">
+          <div class="field" id="distField">
             <div class="field-header">
-              <label for="distRange">Turnaround Distance d (Light-Years)</label>
-              <span class="field-badge" id="distBadge">d = 3.00 ly</span>
+              <label for="distRange">Turnaround Distance D (Light-Years) <span class="role-tag" id="distRoleTag">Input</span></label>
+              <span class="field-badge" id="distBadge">D = 3.00 ly</span>
             </div>
             <div class="input-pair">
-              <input type="range" id="distRange" min="0.5" max="30" step="0.1" value="3.0" aria-label="Turnaround distance range">
-              <input type="number" id="distNum" min="0.5" max="30" step="0.1" value="3.0" inputmode="decimal" aria-label="Turnaround distance number">
+              <input type="range" id="distRange" min="0.1" max="49.5" step="0.1" value="3.0" aria-label="Turnaround distance range">
+              <input type="number" id="distNum" min="0.1" max="49.5" step="0.1" value="3.0" inputmode="decimal" aria-label="Turnaround distance number">
             </div>
-            <span class="field-hint">Maximum Earth-frame spatial distance before turnaround.</span>
+            <span class="field-hint" id="distHint">Maximum Earth-frame spatial distance before turnaround.</span>
           </div>
 
           <!-- Earth Round-Trip Time Slider -->
-          <div class="field">
+          <div class="field field-derived" id="timeField">
             <div class="field-header">
-              <label for="timeRange">Earth Round-Trip Time T (Years)</label>
-              <span class="field-badge" id="timeBadge">T = 10.0 yrs</span>
+              <label for="timeRange">Earth Round-Trip Time T (Years) <span class="role-tag calculated" id="timeRoleTag">Calculated</span></label>
+              <span class="field-badge" id="timeBadge">T = 10.00 yrs</span>
             </div>
             <div class="input-pair">
-              <input type="range" id="timeRange" min="1" max="100" step="1" value="10" aria-label="Earth round trip time range">
-              <input type="number" id="timeNum" min="1" max="100" step="0.5" value="10" inputmode="decimal" aria-label="Earth round trip time number">
+              <input type="range" id="timeRange" min="1" max="100" step="0.5" value="10" disabled aria-label="Earth round trip time range">
+              <input type="number" id="timeNum" min="1" max="100" step="0.5" value="10" readonly aria-label="Earth round trip time number">
             </div>
-            <span class="field-hint">Total coordinate time measured by stationary Earth clock.</span>
+            <span class="field-hint" id="timeHint">Calculated from T = 2D / &beta;.</span>
           </div>
+
+          <p class="info-banner" id="zeroBetaBanner" hidden></p>
 
           <!-- Scenario Presets -->
           <div class="field">
@@ -325,40 +344,71 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                   Reset View
                 </button>
-                <button type="button" class="hud-btn active" id="toggleTicksBtn" title="Toggle proper-time markers along worldlines">
+                <button type="button" class="hud-btn" id="zoomOutBtn" title="Zoom out 3D view" aria-label="Zoom out">&minus;</button>
+                <button type="button" class="hud-btn" id="zoomInBtn" title="Zoom in 3D view" aria-label="Zoom in">+</button>
+                <button type="button" class="hud-btn active" id="toggleTicksBtn" title="Toggle proper-time markers along worldlines" aria-pressed="true">
                   Proper Ticks
                 </button>
-                <button type="button" class="hud-btn active" id="toggleSimulPlaneBtn" title="Toggle traveler simultaneity frame slice">
+                <button type="button" class="hud-btn active" id="toggleSimulPlaneBtn" title="Toggle simultaneity slices" aria-pressed="true">
                   Simultaneity Slice
+                </button>
+                <button type="button" class="hud-btn active" id="toggleMovingAxesBtn" title="Toggle Lorentz-transformed moving coordinate axes" aria-pressed="true">
+                  Moving Frame
                 </button>
               </div>
             </div>
 
             <!-- Interactive 3D Spacetime Fabric Canvas -->
-            <canvas id="fabricCanvas" aria-label="Interactive 3D animated spacetime fabric grid visualizing Earth worldline, traveler worldline, and proper time dilation"></canvas>
+            <canvas id="fabricCanvas" aria-label="Interactive 3D animated spacetime fabric grid visualizing Earth worldline, traveler worldline, Lorentz-transformed coordinates, and proper time dilation"></canvas>
 
             <!-- Bottom HUD Overlay -->
             <div class="fabric-hud-bottom">
               <div class="hud-pill" id="hudStagePill">
                 <span>Phase:</span> <strong id="hudStageName">Departure (t = 0.00 y)</strong>
               </div>
-              <span style="font-size: 0.76rem; color: var(--text-dim); pointer-events: none;">Drag canvas to rotate 3D view &bull; Scroll to zoom</span>
+              <span class="hud-hint-text">Drag to rotate 3D view &bull; Ctrl+Scroll or +/&minus; to zoom</span>
             </div>
           </div>
 
-          <!-- Real-Time Clocks & Readouts -->
-          <div class="readouts-grid">
-            <div class="readout-card earth">
-              <span class="readout-label">Earth Twin Elapsed Time</span>
-              <span class="readout-val" id="outEarth">0.00 yrs</span>
+          <p class="fabric-disclaimer">
+            <strong>Scientific Note:</strong> This 3D spacetime fabric visualizes flat Minkowski coordinate geometry and worldlines using perspective projection. The spacecraft's motion does not bend spacetime gravitationally.
+          </p>
+
+          <!-- Current Elapsed Values (Live Simulation State) -->
+          <div class="results-section">
+            <h4 class="results-heading">Current Elapsed Values <span class="results-sub">(Live at current simulation progress)</span></h4>
+            <div class="readouts-grid">
+              <div class="readout-card earth">
+                <span class="readout-label">Current Earth-Frame Time (t)</span>
+                <span class="readout-val" id="outEarth">0.00 yrs</span>
+              </div>
+              <div class="readout-card traveler">
+                <span class="readout-label">Current Traveler Proper Time (&tau;)</span>
+                <span class="readout-val" id="outShip">0.00 yrs</span>
+              </div>
+              <div class="readout-card diff">
+                <span class="readout-label">Current Time Difference (&Delta;&tau;)</span>
+                <span class="readout-val" id="outDiff">0.00 yrs</span>
+              </div>
             </div>
-            <div class="readout-card traveler">
-              <span class="readout-label">Traveler Proper Time (&tau;)</span>
-              <span class="readout-val" id="outShip">0.00 yrs</span>
-            </div>
-            <div class="readout-card diff">
-              <span class="readout-label">Age Difference (&Delta;t)</span>
-              <span class="readout-val" id="outDiff">0.00 yrs</span>
+          </div>
+
+          <!-- Predicted Final Values (At Reunion) -->
+          <div class="results-section">
+            <h4 class="results-heading">Predicted Final Values at Reunion <span class="results-sub">(Full round-trip totals)</span></h4>
+            <div class="readouts-grid final-grid">
+              <div class="readout-card final-earth">
+                <span class="readout-label">Total Earth-Frame Time (T)</span>
+                <span class="readout-val" id="outFinalEarth">10.00 yrs</span>
+              </div>
+              <div class="readout-card final-traveler">
+                <span class="readout-label">Total Traveler Proper Time (&tau;<sub>final</sub>)</span>
+                <span class="readout-val" id="outFinalShip">8.00 yrs</span>
+              </div>
+              <div class="readout-card final-diff">
+                <span class="readout-label">Final Age Difference (&Delta;&tau;<sub>final</sub>)</span>
+                <span class="readout-val" id="outFinalDiff">2.00 yrs</span>
+              </div>
             </div>
           </div>
 
@@ -369,20 +419,20 @@
               <dd id="outGamma">1.250</dd>
             </div>
             <div class="metric-item">
-              <dt>Turnaround Distance (d)</dt>
+              <dt>Turnaround Distance (D)</dt>
               <dd id="outDist">3.00 light-years</dd>
             </div>
             <div class="metric-item">
               <dt>Turnaround Event (t, x)</dt>
-              <dd id="outTurnEvent">(5.0 y, 3.0 ly)</dd>
+              <dd id="outTurnEvent">(5.00 y, 3.00 ly)</dd>
             </div>
             <div class="metric-item">
               <dt>Reunion Event (t, x)</dt>
-              <dd id="outReunionEvent">(10.0 y, 0.0 ly)</dd>
+              <dd id="outReunionEvent">(10.00 y, 0.00 ly)</dd>
             </div>
             <div class="metric-item" style="grid-column: 1 / -1;">
-              <dt>Journey Physics Result</dt>
-              <dd id="outFinal">Ready for departure</dd>
+              <dt>Simultaneous Earth Times at Turnaround (Outbound &rarr; Return)</dt>
+              <dd id="outSimulJump">Outbound: 3.20 y &rarr; Return: 6.80 y (Earth clock does not physically jump)</dd>
             </div>
           </dl>
 
@@ -418,8 +468,16 @@
               <span>Show Simultaneity Lines</span>
               <input type="checkbox" id="toggleSimultaneity" class="toggle-input" checked>
             </label>
+            <label class="toggle-switch">
+              <span>Show Proper-Time Ticks</span>
+              <input type="checkbox" id="toggleDiagramTicks" class="toggle-input" checked>
+            </label>
+            <label class="toggle-switch">
+              <span>Show Moving Axes (t', x' / t'', x'')</span>
+              <input type="checkbox" id="toggleDiagramAxes" class="toggle-input" checked>
+            </label>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
-              Illustrates the traveler's moving coordinate slices (lines of simultaneity). Observe the dramatic jump across Earth's timeline during turnaround!
+              Lorentz-transformed axes and simultaneity slices show how the outbound (+&beta;) and return (&minus;&beta;) frames assign different Earth events as simultaneous with turnaround.
             </p>
           </div>
 
@@ -432,7 +490,11 @@
               </div>
               <div class="legend-item">
                 <span class="legend-line ship-line"></span>
-                <span>Traveler Outbound & Return Paths</span>
+                <span>Traveler Outbound Worldline (+&beta;)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-line return-line"></span>
+                <span>Traveler Return Worldline (&minus;&beta;)</span>
               </div>
               <div class="legend-item">
                 <span class="legend-line light-line"></span>
@@ -440,15 +502,15 @@
               </div>
               <div class="legend-item">
                 <span class="legend-line simul-line"></span>
-                <span>Traveler Lines of Simultaneity</span>
+                <span>Simultaneity Lines (t' / t'' = const)</span>
               </div>
             </div>
           </div>
 
           <div class="panel" style="font-size: 0.88rem;">
-            <h4 style="font-size: 0.98rem; margin-bottom: 0.4rem;">The Simultaneity Gap</h4>
-            <p style="margin: 0;">
-              During the outbound trip, the traveler's lines of constant time slope upward to the right. Upon switching direction at turnaround, the slope flips downward. This gap accounts exactly for the Earth twin's greater accumulated time without requiring mystery forces.
+            <h4 style="font-size: 0.98rem; margin-bottom: 0.4rem;">Why Earth's Clock Does Not Jump</h4>
+            <p style="margin: 0;" id="diagramSimulExplain">
+              At turnaround (t = 5.0 y, x = 3.0 ly), the outbound frame assigns t<sub>Earth</sub> = 3.20 y as simultaneous, while the return frame assigns t<sub>Earth</sub> = 6.80 y. Earth's physical clock ticks smoothly; the difference comes from switching which distant Earth event is considered "now".
             </p>
           </div>
         </div>

@@ -133,8 +133,9 @@ Breaks down the paradox into 3 interactive stages:
   - *Earth Worldline (Electric Cyan):* Pure vertical coordinate trajectory with proper-time tick discs every 1 year.
   - *Traveler Outbound Worldline (Relativistic Amber):* Oblique trajectory out to turnaround $(d, T/2)$ with stretched proper-time ticks ($\tau_k = \gamma t_k$).
   - *Traveler Return Worldline (Radiant Emerald Green):* Oblique return trajectory to reunion $(0, T)$ with continuing proper-time ticks.
-- **Moving Coordinate Simultaneity Slice:** Visualizes the traveler's tilted plane of simultaneity slicing through spacetime. During turnaround, watch the plane pivot dynamically, demonstrating the special-relativity frame transition without gravitational distortion.
-- **Turnaround Distance Slider & Dual Synchronization:** Sliders for both velocity ($\beta = v/c$), turnaround distance ($d$ light-years), and Earth round-trip duration ($T$ years) stay dynamically linked via $T = 2d/\beta$.
+- **Input Calculation Mode Switcher:** Choose between **Speed + Distance** ($T = 2D/\beta$) and **Speed + Earth Time** ($D = \beta T/2$). The derived parameter is automatically calculated and marked read-only, with safe $\beta = 0$ handling.
+- **Lorentz-Transformed Moving Frames & Simultaneity Slice:** Displays real Lorentz-transformed axes ($t', x'$ outbound; $t'', x''$ return) and simultaneity slices showing the exact Earth-clock events simultaneous with turnaround (e.g. $3.20\text{ y}$ outbound $\to$ $6.80\text{ y}$ return for $\beta = 0.60, D = 3\text{ ly}$).
+- **Clear Current vs. Predicted Final Results:** Separates live elapsed times at the current simulation progress from the full round-trip reunion totals.
 - **Scientific Scenario Presets:** One-click presets for standard benchmarks, including:
   - *Spec Benchmark:* $\beta = 0.40, d = 4.0\text{ ly} \implies T = 20\text{ y}, \tau \approx 18.33\text{ y}, \Delta t \approx 1.67\text{ y}$
   - *Classic Text:* $\beta = 0.60, d = 3.0\text{ ly} \implies T = 10\text{ y}, \tau = 8.00\text{ y}, \Delta t = 2.00\text{ y}$
@@ -191,6 +192,7 @@ node test_math.js
 | **Test 3: High Relativistic** | $\beta = 0.8$, $T = 10\text{ y}$ | $t_{\text{Earth}} = 10$, $\tau = 6$, $\Delta t = 4$, $\gamma \approx 1.6667$, $d = 4\text{ ly}$ | **PASSED** |
 | **Test 4: Ultra-Relativistic** | $\beta = 0.99$, $T = 10\text{ y}$ | $\tau \approx 1.4107$, $\Delta t \approx 8.5893$, $\gamma \approx 7.0888$, $d = 4.95\text{ ly}$, finite | **PASSED** |
 | **Test 5: Zero Boundary** | $\beta = 0$, $T = 0\text{ y}$ | All elapsed times $= 0$, $\gamma = 1.0$, $d = 0$, no `NaN` or `Infinity` | **PASSED** |
+| **Lorentz & Simultaneity** | $\beta = 0.60$, $D = 3\text{ ly}$, $(5, 3)$ | $t_{\text{Earth,out}} = 3.20\text{ y}$, $t_{\text{Earth,ret}} = 6.80\text{ y}$, $t' = 4.00\text{ y}$, $x' = 0$ | **PASSED** |
 
 ---
 

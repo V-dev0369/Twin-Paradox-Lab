@@ -158,6 +158,27 @@ console.log("\nINPUT VALIDATION TESTS:");
   assert("Time 101 is rejected (above MAX_TIME 100)", TwinMath.validateTime("101").ok === false, false, false);
 }
 
+// LORENTZ & SIMULTANEITY TESTS (Phases 7, 8 & 17)
+console.log("\nLORENTZ TRANSFORMATION & SIMULTANEITY TESTS:");
+{
+  const beta = 0.60;
+  const T = 10;
+  const D = 3;
+  const tTurn = 5;
+  const outSim = TwinMath.simultaneousEarthTimeOutbound(tTurn, D, beta);
+  const retSim = TwinMath.simultaneousEarthTimeReturn(tTurn, D, beta);
+  const lorOut = TwinMath.lorentzOutbound(tTurn, D, beta);
+  const lorRet = TwinMath.lorentzReturn(tTurn, D, beta);
+
+  assert("Outbound simultaneity at Earth for turnaround (5, 3) is 3.20 y", approxEqual(outSim, 3.2), outSim, 3.2);
+  assert("Return simultaneity at Earth for turnaround (5, 3) is 6.80 y", approxEqual(retSim, 6.8), retSim, 6.8);
+  assert("Lorentz outbound t' at turnaround (5, 3) is 4.00 y", approxEqual(lorOut.tPrime, 4.0), lorOut.tPrime, 4.0);
+  assert("Lorentz outbound x' at turnaround (5, 3) is 0.00 ly", approxEqual(lorOut.xPrime, 0.0), lorOut.xPrime, 0.0);
+  assert("Lorentz return t'' at turnaround (5, 3) is 8.50 y", approxEqual(lorRet.tDoublePrime, 8.5), lorRet.tDoublePrime, 8.5);
+  assert("Zero velocity totalTimeFromDistance(4, 0) returns 0 safely", TwinMath.totalTimeFromDistance(4, 0) === 0, TwinMath.totalTimeFromDistance(4, 0), 0);
+  assert("Zero velocity maxDistance(10, 0) returns 0 safely", TwinMath.maxDistance(10, 0) === 0, TwinMath.maxDistance(10, 0), 0);
+}
+
 console.log("\n===============================================================");
 console.log(`TEST SUMMARY: ${passedTests} of ${totalTests} checks passed (${Math.round((passedTests / totalTests) * 100)}%).`);
 if (passedTests === totalTests) {

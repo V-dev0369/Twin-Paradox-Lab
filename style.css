@@ -810,6 +810,135 @@ input.invalid {
   color: #fff;
 }
 
+.hud-hint-text {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+/* Input Mode Switcher & Derived Field States (Phase 3) */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.28rem;
+}
+
+.mode-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--trans-fast);
+}
+
+.mode-btn:hover {
+  color: var(--text-main);
+}
+
+.mode-btn.active {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.4);
+  color: var(--cyan-primary);
+}
+
+.role-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--cyan-primary);
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+
+.role-tag.calculated {
+  background: rgba(129, 140, 248, 0.16);
+  color: var(--indigo-accent);
+}
+
+.field-derived input[type="range"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.field-derived input[type="number"] {
+  background: rgba(6, 13, 31, 0.65);
+  color: var(--indigo-accent);
+  border-style: dashed;
+  cursor: default;
+}
+
+.info-banner {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.82rem;
+  color: #fcd34d;
+  line-height: 1.45;
+  margin-bottom: 0;
+}
+
+.fabric-disclaimer {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: rgba(10, 22, 46, 0.6);
+  border-left: 3px solid var(--blue-accent);
+  padding: 0.55rem 0.85rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 0;
+}
+.fabric-disclaimer strong {
+  color: var(--text-main);
+}
+
+/* Results Sections (Phase 12) */
+.results-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.results-heading {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.results-sub {
+  font-size: 0.78rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-dim);
+}
+
+.readout-card.final-earth::before { background: rgba(0, 240, 255, 0.55); }
+.readout-card.final-traveler::before { background: rgba(245, 158, 11, 0.55); }
+.readout-card.final-diff::before { background: rgba(16, 185, 129, 0.55); }
+
+.readout-card.final-earth .readout-val { color: #7dd3fc; font-size: 1.4rem; }
+.readout-card.final-traveler .readout-val { color: #fbbf24; font-size: 1.4rem; }
+.readout-card.final-diff .readout-val { color: #34d399; font-size: 1.4rem; }
+
 /* Readouts */
 .readouts-grid {
   display: grid;
@@ -1034,6 +1163,7 @@ input.invalid {
 }
 .legend-line.earth-line { background: var(--cyan-primary); }
 .legend-line.ship-line { background: var(--amber-accent); }
+.legend-line.return-line { background: var(--green-accent); }
 .legend-line.light-line { background: #93abd0; border-top: 2px dashed #93abd0; height: 0; }
 .legend-line.simul-line { background: var(--green-accent); border-top: 2px dashed var(--green-accent); height: 0; }
 
@@ -1421,6 +1551,30 @@ input.invalid {
   }
   .notes-grid {
     grid-template-columns: 1fr;
+  }
+  .fabric-viewport {
+    height: 390px;
+  }
+  .fabric-hud-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+  .hud-controls-group {
+    flex-wrap: wrap;
+  }
+  .fabric-hud-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+  .phase-bar {
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+    gap: 0.4rem 0.8rem;
+  }
+  .sim-buttons {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
