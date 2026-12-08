@@ -424,6 +424,7 @@ if (typeof document !== "undefined") {
       outTurnEvent: $("outTurnEvent"),
       outReunionEvent: $("outReunionEvent"),
       outSimulJump: $("outSimulJump"),
+      outTwinAges: $("outTwinAges"),
       diagramSimulExplain: $("diagramSimulExplain"),
       phaseDeparture: $("phaseDeparture"),
       phaseOutbound: $("phaseOutbound"),
@@ -431,13 +432,24 @@ if (typeof document !== "undefined") {
       phaseReturn: $("phaseReturn"),
       phaseReunion: $("phaseReunion"),
       hudCoords: $("hudCoords"),
+      hudLorentzLabel: $("hudLorentzLabel"),
+      hudLorentzCoords: $("hudLorentzCoords"),
       hudStageName: $("hudStageName"),
+      view3dBtn: $("view3dBtn"),
+      view2dBtn: $("view2dBtn"),
+      frameSelect: $("frameSelect"),
+      fabricViewport: $("fabricViewport"),
+      stage2dWrap: $("stage2dWrap"),
+      stage2dSvg: $("stage2dSvg"),
+      toggleMathBtn: $("toggleMathBtn"),
+      mathDerivationPanel: $("mathDerivationPanel"),
       resetCamBtn: $("resetCamBtn"),
       zoomInBtn: $("zoomInBtn"),
       zoomOutBtn: $("zoomOutBtn"),
       toggleTicksBtn: $("toggleTicksBtn"),
       toggleSimulPlaneBtn: $("toggleSimulPlaneBtn"),
       toggleMovingAxesBtn: $("toggleMovingAxesBtn"),
+      toggleLightConeBtn: $("toggleLightConeBtn"),
       preset1Btn: $("preset1Btn"),
       preset2Btn: $("preset2Btn"),
       preset3Btn: $("preset3Btn"),
@@ -457,7 +469,10 @@ if (typeof document !== "undefined") {
       startY: 0,
       showTicks: true,
       showSimulPlane: true,
-      showMovingFrame: true
+      showMovingFrame: true,
+      showLightCone: true,
+      viewMode: "3d",   // "3d" | "2d"
+      frameMode: "auto" // "auto" | "earth" | "outbound" | "return"
     };
 
     function resizeFabricCanvas() {
@@ -576,19 +591,60 @@ if (typeof document !== "undefined") {
       });
     }
 
+    if (simUI.toggleLightConeBtn) {
+      simUI.toggleLightConeBtn.addEventListener("click", () => {
+        fabricCam.showLightCone = !fabricCam.showLightCone;
+        simUI.toggleLightConeBtn.classList.toggle("active", fabricCam.showLightCone);
+        simUI.toggleLightConeBtn.setAttribute("aria-pressed", String(fabricCam.showLightCone));
+        renderFabric();
+      });
+    }
+
+    if (simUI.view3dBtn && simUI.view2dBtn) {
+      const setViewMode = (mode) => {
+        fabricCam.viewMode = mode;
+        const is3d = mode === "3d";
+        simUI.view3dBtn.classList.toggle("active", is3d);
+        simUI.view2dBtn.classList.toggle("active", !is3d);
+        simUI.view3dBtn.setAttribute("aria-pressed", String(is3d));
+        simUI.view2dBtn.setAttribute("aria-pressed", String(!is3d));
+        if (simUI.fabricViewport) simUI.fabricViewport.hidden = !is3d;
+        if (simUI.stage2dWrap) simUI.stage2dWrap.hidden = is3d;
+        if (is3d) resizeFabricCanvas();
+        else renderSpacetimeDiagram();
+      };
+      simUI.view3dBtn.addEventListener("click", () => setViewMode("3d"));
+      simUI.view2dBtn.addEventListener("click", () => setViewMode("2d"));
+    }
+
+    if (simUI.frameSelect) {
+      simUI.frameSelect.addEventListener("change", () => {
+        fabricCam.frameMode = simUI.frameSelect.value;
+        updateSimulationUI();
+      });
+    }
+
+    if (simUI.toggleMathBtn && simUI.mathDerivationPanel) {
+      simUI.toggleMathBtn.addEventListener("click", () => {
+        const isHidden = simUI.mathDerivationPanel.hidden;
+        simUI.mathDerivationPanel.hidden = !isHidden;
+        simUI.toggleMathBtn.setAttribute("aria-expanded", String(isHidden));
+        simUI.toggleMathBtn.textContent = isHidden ? "Hide Mathematics & Derivations" : "Show Mathematics & Derivations";
+      });
+    }
+
+    // Equal 1:1 numerical scaling in X (ly) and T (years) so c=1 light rays are 45 degrees
     function project3D(X, T_coord, Z) {
-      const d = Math.max(0.5, sim.distance);
+      const d = sim.distance;
       const T = Math.max(1, sim.total);
 
       const midX = d / 2;
       const midT = T / 2;
-      const scaleX = 240 / Math.max(d, 4);
-      const scaleT = 220 / Math.max(T, 10);
-      const scaleZ = scaleX;
+      const scale = 230 / Math.max(T, 4);
 
-      const px = (X - midX) * scaleX;
-      const py = (T_coord - midT) * scaleT;
-      const pz = Z * scaleZ;
+      const px = (X - midX) * scale;
+      const py = (T_coord - midT) * scale;
+      const pz = Z * scale;
 
       const cosY = Math.cos(fabricCam.yaw);
       const sinY = Math.sin(fabricCam.yaw);
@@ -675,9 +731,12 @@ if (typeof document !== "undefined") {
       // 2. Lorentz-Transformed Moving Coordinate Grid & Axes (Phase 7)
       // Outbound (+beta): t' = gamma(t - beta*x), x' = gamma(x - beta*t)
       // Return (-beta): t'' = gamma(t + beta*x), x'' = gamma(x + beta*t)
-      if (fabricCam.showMovingFrame && beta > 0.02) {
-        const isReturnPhase = sim.progress > 0.5;
-        const xMinG = -gridStepX * 0.5;
+      const activeFrame = fabricCam.frameMode === "auto"
+        ? (sim.progress > 0.5 ? "return" : "outbound")
+        : fabricCam.frameMode;
+
+      if (fabricCam.showMovingFrame && beta > 0.02 && activeFrame !== "earth") {
+        const isReturnPhase = activeFrame === "return";
         const xMaxG = Math.max(4, d + gridStepX);
 
         fabricCtx.save();
@@ -792,7 +851,31 @@ if (typeof document !== "undefined") {
       fabricCtx.closePath();
       fabricCtx.stroke();
 
-      // 4. Earth Twin Worldline (Vertical Cyan Beam at x = 0)
+      // 4. Optional 45-degree Light-Cone Reference Lines (x = +t and x = -t, c = 1)
+      if (fabricCam.showLightCone) {
+        const lcEdge = halfT;
+        const lcOrigin = project3D(0, 0, 0);
+        const lcPos = project3D(lcEdge, lcEdge, 0);
+        const lcNeg = project3D(-lcEdge, lcEdge, 0);
+
+        fabricCtx.save();
+        fabricCtx.strokeStyle = "rgba(147, 171, 208, 0.55)";
+        fabricCtx.lineWidth = 1.4;
+        fabricCtx.setLineDash([4, 5]);
+        fabricCtx.beginPath();
+        fabricCtx.moveTo(lcOrigin.x, lcOrigin.y);
+        fabricCtx.lineTo(lcPos.x, lcPos.y);
+        fabricCtx.moveTo(lcOrigin.x, lcOrigin.y);
+        fabricCtx.lineTo(lcNeg.x, lcNeg.y);
+        fabricCtx.stroke();
+        fabricCtx.setLineDash([]);
+        fabricCtx.fillStyle = "#93abd0";
+        fabricCtx.font = "10px monospace";
+        fabricCtx.fillText("c=1 (45°)", lcPos.x + 4, lcPos.y + 3);
+        fabricCtx.restore();
+      }
+
+      // 5. Earth Twin Worldline (Vertical Cyan Beam at x = 0)
       const earthBase = project3D(0, 0, 0);
       const earthTop = project3D(0, T, 0);
 
@@ -806,7 +889,7 @@ if (typeof document !== "undefined") {
       fabricCtx.stroke();
       fabricCtx.shadowBlur = 0;
 
-      // 5. Traveler Outbound & Return Worldlines
+      // 6. Traveler Orange V-Shaped Worldline (Outbound: #f59e0b, Return: #fbbf24)
       const turnPt = project3D(d, halfT, 0);
       fabricCtx.strokeStyle = "#f59e0b";
       fabricCtx.lineWidth = 3.5;
@@ -817,9 +900,9 @@ if (typeof document !== "undefined") {
       fabricCtx.lineTo(turnPt.x, turnPt.y);
       fabricCtx.stroke();
 
-      fabricCtx.strokeStyle = "#10b981";
+      fabricCtx.strokeStyle = "#fbbf24";
       fabricCtx.lineWidth = 3.5;
-      fabricCtx.shadowColor = "#10b981";
+      fabricCtx.shadowColor = "#fbbf24";
       fabricCtx.shadowBlur = 10;
       fabricCtx.beginPath();
       fabricCtx.moveTo(turnPt.x, turnPt.y);
@@ -1067,7 +1150,27 @@ if (typeof document !== "undefined") {
       setPhase(simUI.phaseReunion, p >= 1);
 
       if (simUI.hudCoords) {
-        simUI.hudCoords.textContent = `x = ${curDist.toFixed(2)} ly, t = ${tEarth.toFixed(2)} y`;
+        simUI.hudCoords.textContent = `t = ${tEarth.toFixed(2)} y, x = ${curDist.toFixed(2)} ly`;
+      }
+      if (simUI.hudLorentzCoords && simUI.hudLorentzLabel) {
+        const useReturn = fabricCam.frameMode === "return" || (fabricCam.frameMode === "auto" && p > 0.5);
+        if (fabricCam.frameMode === "earth") {
+          simUI.hudLorentzLabel.textContent = "Earth Frame:";
+          simUI.hudLorentzCoords.textContent = `t = ${tEarth.toFixed(2)} y, x = ${curDist.toFixed(2)} ly`;
+        } else if (useReturn) {
+          const lor = TwinMath.lorentzReturn(tEarth, curDist, sim.beta);
+          simUI.hudLorentzLabel.textContent = "Return Frame:";
+          simUI.hudLorentzCoords.textContent = `t'' = ${lor.tDoublePrime.toFixed(2)} y, x'' = ${lor.xDoublePrime.toFixed(2)} ly`;
+        } else {
+          const lor = TwinMath.lorentzOutbound(tEarth, curDist, sim.beta);
+          simUI.hudLorentzLabel.textContent = "Outbound Frame:";
+          simUI.hudLorentzCoords.textContent = `t' = ${lor.tPrime.toFixed(2)} y, x' = ${lor.xPrime.toFixed(2)} ly`;
+        }
+      }
+      if (simUI.outTwinAges) {
+        const initAge = 20;
+        const fullTraveler = TwinMath.travelerTime(sim.total, sim.beta);
+        simUI.outTwinAges.textContent = `At current progress \u2014 Earth Twin: ${(initAge + tEarth).toFixed(2)} yrs | Traveler Twin: ${(initAge + tShip).toFixed(2)} yrs (Final: ${(initAge + sim.total).toFixed(2)} vs ${(initAge + fullTraveler).toFixed(2)} yrs)`;
       }
       if (simUI.hudStageName) {
         if (sim.beta === 0) {
@@ -1123,7 +1226,8 @@ if (typeof document !== "undefined") {
         if (sim.beta === 0) {
           simUI.outSimulJump.textContent = `Same inertial frame: both frames agree t_Earth = ${turnEv.t.toFixed(2)} y`;
         } else {
-          simUI.outSimulJump.textContent = `Outbound: ${tOutSimul.toFixed(2)} y \u2192 Return: ${tRetSimul.toFixed(2)} y (Earth clock does not physically jump)`;
+          const gap = tRetSimul - tOutSimul;
+          simUI.outSimulJump.textContent = `Outbound: ${tOutSimul.toFixed(2)} y \u2192 Return: ${tRetSimul.toFixed(2)} y (Difference: ${gap.toFixed(2)} y \u2014 Earth clock does not physically jump)`;
         }
       }
 
@@ -1629,31 +1733,35 @@ if (typeof document !== "undefined") {
       }
 
       // Synchronized Live Simulation Markers
-      html += `<line id="dSimulNow" x1="${DIAGRAM_CONFIG.left}" y1="${bottomY}" x2="${rightX}" y2="${bottomY}" stroke="#00f0ff" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.65"/>`;
-      html += `<circle id="dMarkerEarth" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6" fill="#00f0ff" stroke="#030712" stroke-width="2"/>`;
-      html += `<circle id="dMarkerShip" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6" fill="#f59e0b" stroke="#030712" stroke-width="2"/>`;
+      html += `<line class="dSimulNow" x1="${DIAGRAM_CONFIG.left}" y1="${bottomY}" x2="${rightX}" y2="${bottomY}" stroke="#00f0ff" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.65"/>`;
+      html += `<circle class="dMarkerEarth" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6" fill="#00f0ff" stroke="#030712" stroke-width="2"/>`;
+      html += `<circle class="dMarkerShip" cx="${toDiagramX(0, T)}" cy="${bottomY}" r="6" fill="#f59e0b" stroke="#030712" stroke-width="2"/>`;
 
       svg.innerHTML = html;
+      if (simUI.stage2dSvg && simUI.stage2dSvg !== svg) {
+        simUI.stage2dSvg.innerHTML = html;
+      }
       updateDiagramMarkers();
     }
 
     function updateDiagramMarkers() {
-      const dNow = $("dSimulNow");
-      const dEarth = $("dMarkerEarth");
-      const dShip = $("dMarkerShip");
-      if (!dNow || !dEarth || !dShip) return;
-
       const T = Math.max(1, sim.total);
       const t = sim.progress * T;
       const y = toDiagramY(t, T);
       const x = toDiagramX(TwinMath.position(t, T, sim.beta), T);
 
-      dNow.setAttribute("y1", y);
-      dNow.setAttribute("y2", y);
-      dEarth.setAttribute("cy", y);
-      dShip.setAttribute("cx", x);
-      dShip.setAttribute("cy", y);
-      dShip.setAttribute("fill", sim.progress <= 0.5 ? "#f59e0b" : "#10b981");
+      document.querySelectorAll(".dSimulNow").forEach((el) => {
+        el.setAttribute("y1", y);
+        el.setAttribute("y2", y);
+      });
+      document.querySelectorAll(".dMarkerEarth").forEach((el) => {
+        el.setAttribute("cy", y);
+      });
+      document.querySelectorAll(".dMarkerShip").forEach((el) => {
+        el.setAttribute("cx", x);
+        el.setAttribute("cy", y);
+        el.setAttribute("fill", sim.progress <= 0.5 ? "#f59e0b" : "#fbbf24");
+      });
     }
 
     /* ---------- 10. Ten-Stage Project Roadmap (Preserved) ---------- */

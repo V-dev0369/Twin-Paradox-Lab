@@ -208,7 +208,8 @@
         <div class="section-tag">Digital Relativity Simulator</div>
         <h2>Special Relativity Laboratory</h2>
         <p class="lead">
-          Simulate the idealized Twin Paradox: constant outbound velocity &beta;, instant turnaround, and symmetric return. Observe how proper time accumulates compared to Earth-frame coordinate time.
+          <strong>ONE DEPARTURE. TWO WORLDLINES. DIFFERENT PROPER TIMES.</strong>
+          Explore how the Earth twin and traveling twin connect the same departure and reunion events along different paths through 1+1-dimensional spacetime.
         </p>
       </div>
 
@@ -323,6 +324,23 @@
 
         <!-- Simulator Stage & Readouts -->
         <div class="sim-stage-panel">
+          <!-- View Switcher & Reference Frame Bar (Req 8 & 12) -->
+          <div class="stage-toolbar">
+            <div class="view-switcher" role="group" aria-label="Visualization mode">
+              <button type="button" class="view-btn active" id="view3dBtn" aria-pressed="true">3D Interactive Worldline</button>
+              <button type="button" class="view-btn" id="view2dBtn" aria-pressed="false">2D Scientific Diagram</button>
+            </div>
+            <div class="frame-switcher" role="group" aria-label="Reference frame comparison">
+              <span class="frame-label">Frame:</span>
+              <select id="frameSelect" aria-label="Reference frame selector">
+                <option value="auto" selected>Auto (Follow Spacecraft)</option>
+                <option value="earth">Earth Frame (t, x)</option>
+                <option value="outbound">Outbound Frame (t', x')</option>
+                <option value="return">Return Frame (t'', x'')</option>
+              </select>
+            </div>
+          </div>
+
           <!-- Phase Indicator -->
           <div class="phase-bar" aria-label="Current journey phase">
             <div class="phase-step active" id="phaseDeparture"><span class="phase-dot"></span> Departure</div>
@@ -337,7 +355,9 @@
             <!-- Top HUD Overlay -->
             <div class="fabric-hud-top">
               <div class="hud-pill">
-                <span>&bull;</span> <span>Coordinates:</span> <strong id="hudCoords">x = 0.00 ly, t = 0.00 y</strong>
+                <span>&bull;</span> <span>Earth:</span> <strong id="hudCoords">t = 0.00 y, x = 0.00 ly</strong>
+                <span class="hud-sep">|</span>
+                <span id="hudLorentzLabel">Traveler Frame:</span> <strong id="hudLorentzCoords">t' = 0.00 y, x' = 0.00 ly</strong>
               </div>
               <div class="hud-controls-group">
                 <button type="button" class="hud-btn" id="resetCamBtn" title="Reset 3D camera angle">
@@ -355,11 +375,14 @@
                 <button type="button" class="hud-btn active" id="toggleMovingAxesBtn" title="Toggle Lorentz-transformed moving coordinate axes" aria-pressed="true">
                   Moving Frame
                 </button>
+                <button type="button" class="hud-btn active" id="toggleLightConeBtn" title="Toggle 45-degree light-cone reference lines (x = +/- t)" aria-pressed="true">
+                  Light Cone (45&deg;)
+                </button>
               </div>
             </div>
 
             <!-- Interactive 3D Spacetime Fabric Canvas -->
-            <canvas id="fabricCanvas" aria-label="Interactive 3D animated spacetime fabric grid visualizing Earth worldline, traveler worldline, Lorentz-transformed coordinates, and proper time dilation"></canvas>
+            <canvas id="fabricCanvas" aria-label="Interactive 3D animated spacetime worldline visualization showing Earth cyan worldline, orange traveler V-worldline, proper-time ticks, and Lorentz-transformed coordinates"></canvas>
 
             <!-- Bottom HUD Overlay -->
             <div class="fabric-hud-bottom">
@@ -370,8 +393,13 @@
             </div>
           </div>
 
+          <!-- Inline 2D Scientific Diagram View (Shown when 2D View is active) -->
+          <div class="stage-2d-wrap" id="stage2dWrap" hidden>
+            <svg id="stage2dSvg" viewBox="0 0 760 490" role="img" aria-label="2D Scientific Minkowski spacetime diagram"></svg>
+          </div>
+
           <p class="fabric-disclaimer">
-            <strong>Scientific Note:</strong> This 3D spacetime fabric visualizes flat Minkowski coordinate geometry and worldlines using perspective projection. The spacecraft's motion does not bend spacetime gravitationally.
+            <strong>1+1D Spacetime Note:</strong> This model represents one spatial dimension (<em>x</em> in light-years) and one time dimension (<em>t</em> in years) using equal 1:1 axis scaling. Any 3D depth is strictly visual depth for presentation—not an extra physical dimension and not gravitational curvature. Light travels one light-year per year, so light rays appear at 45&deg; when both axes use the same scale.
           </p>
 
           <!-- Current Elapsed Values (Live Simulation State) -->
@@ -432,13 +460,30 @@
             </div>
             <div class="metric-item" style="grid-column: 1 / -1;">
               <dt>Simultaneous Earth Times at Turnaround (Outbound &rarr; Return)</dt>
-              <dd id="outSimulJump">Outbound: 3.20 y &rarr; Return: 6.80 y (Earth clock does not physically jump)</dd>
+              <dd id="outSimulJump">Outbound: 3.20 y &rarr; Return: 6.80 y (Difference: 3.60 y &mdash; Earth clock does not physically jump)</dd>
+            </div>
+            <div class="metric-item" style="grid-column: 1 / -1;">
+              <dt>Biological Ages Example (if both twins start at age 20.00 yrs)</dt>
+              <dd id="outTwinAges">At current progress &mdash; Earth Twin: 20.00 yrs | Traveler Twin: 20.00 yrs (Final: 30.00 vs 28.00 yrs)</dd>
             </div>
           </dl>
 
-          <div class="formula-explainer">
-            <span>Fundamental Relativistic Formula:</span>
-            <span class="formula-code">&tau; = T &times; &radic;(1 &minus; &beta;&sup2;) = T / &gamma;</span>
+          <!-- Optional "Show Mathematics" Derivation Panel (Req 13) -->
+          <div class="math-drawer">
+            <button type="button" class="btn ghost small" id="toggleMathBtn" aria-expanded="false" aria-controls="mathDerivationPanel">
+              Show Mathematics &amp; Derivations
+            </button>
+            <div class="math-panel" id="mathDerivationPanel" hidden>
+              <h4>Special Relativity Equations (Natural Units: c = 1 ly/yr)</h4>
+              <ul class="math-list">
+                <li><strong>Earth-Frame Journey Time:</strong> <code>T = 2D / &beta;</code> (when &beta; &gt; 0)</li>
+                <li><strong>Lorentz Factor:</strong> <code>&gamma; = 1 / &radic;(1 &minus; &beta;&sup2;)</code></li>
+                <li><strong>Worldline Equations:</strong> Earth <code>x<sub>E</sub>(t) = 0</code>; Traveler Outbound <code>x(t) = &beta;t</code> (0 &le; t &le; T/2); Traveler Return <code>x(t) = &beta;(T &minus; t)</code> (T/2 &lt; t &le; T)</li>
+                <li><strong>Proper Time Accumulation:</strong> <code>d&tau;<sub>Earth</sub> = dt</code>, <code>d&tau;<sub>Traveler</sub> = dt &radic;(1 &minus; &beta;&sup2;)</code> &rArr; <code>&tau; = T / &gamma;</code></li>
+                <li><strong>Lorentz Transformations:</strong> Outbound <code>t' = &gamma;(t &minus; &beta;x)</code>, <code>x' = &gamma;(x &minus; &beta;t)</code>; Return <code>t'' = &gamma;(t + &beta;x)</code>, <code>x'' = &gamma;(x + &beta;t)</code></li>
+                <li><strong>Simultaneity at Turnaround (T/2, D):</strong> <code>t<sub>Earth,out</sub> = T/2 &minus; &beta;D</code>; <code>t<sub>Earth,return</sub> = T/2 + &beta;D</code></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
